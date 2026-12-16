@@ -1,0 +1,110 @@
+# Welcome Splash — Apple-Style Cursive × AI Logo Startup Animation
+
+零依赖、纯 HTML5 Canvas 打造的 Apple 风格霓虹手写体启动动画，内置 **Gemini 四芒星** 与 **DeepSeek 蓝鲸** 双版本，并附带 Windows 无侵入式桌面启动器（不修改客户端本体，支持后台预启动、自动最大化与一键还原）。
+
+Zero-dependency HTML5 Canvas startup splash animation featuring Apple-style glowing cursive handwriting, GPU-accelerated optical bloom, and expanding logo ripple portals for **Google Antigravity (Gemini 4-point star)** and **DeepSeek Harness (DeepSeek whale)** — complete with non-invasive Windows desktop launchers.
+
+---
+
+## ✨ Features / 核心特性
+
+- **Pure HTML5 Canvas & Zero Dependencies**：单文件即可直接在任意现代浏览器打开，无需 Node/构建工具或外部字体。
+- **Calligraphic Single-Stroke Engine**：采用向心 Catmull-Rom 样条曲线、下笔压感粗细变化与双层离屏高斯柔光，还原流畅霓虹手写效果；支持任意英文连笔词（自动处理 `i`/`j` 补点、`t` 补横）以及内置手写笔顺中文路径（`石` `墨` `烯`）。
+- **Dual Brand Editions / 双主题版本**：
+  - `index.html`：**Antigravity / Gemini 版** — 手写问候 → 逆时针彗尾光弧 → 四芒星描边与四色径向渐变填充 → 7 层粉彩同心星形涟漪扩散。
+  - `deepseek.html`：**DeepSeek 版** — 手写问候 → 逆时针光弧 → 精确矢量 DeepSeek 蓝鲸轮廓描边与皇家蓝（`#4D6BFE`）实体填充 → 7 层深海蓝/冰青色同心鲸鱼涟漪扩散。
+- **Non-Invasive Windows Launcher / 无侵入式本机启动器**：
+  - 不篡改客户端安装包或签名文件，客户端自动更新后依然生效；
+  - 静默全屏置顶播放启动动画的同时，后台预拉起目标应用并自动最大化铺满屏幕，动画结束瞬间无缝切换；
+  - 安装前自动备份原始快捷方式，支持一键还原。
+
+---
+
+## 🚀 Quick Preview / 浏览器直接预览
+
+双击打开以下任意文件即可在浏览器中预览完整动画：
+
+- **Antigravity (Gemini 四芒星版)**：`index.html`
+- **DeepSeek (蓝鲸 Logo 版)**：`deepseek.html`
+
+### 交互与 URL 参数
+
+- **自定义文字**：鼠标移到页面底部边缘呼出半透明悬浮栏，输入任意文案回车即可重播。
+- **快捷键**：`Space` 重播动画 / `F` 切换全屏（在 `?mode=splash` 模式下按 `Esc`、`Space` 或点击屏幕可立即跳过）。
+- **URL 参数**：
+  - `?text=Welcome+YourName` — 指定启动欢迎文案
+  - `?loop=1` — 连续循环播放（适合展示或录屏）
+  - `?mode=splash` — 纯净无边框启动模式（隐藏控制栏与光标，播完自动触发关闭）
+
+---
+
+## 🖥️ Windows Desktop Integration / 安装到本机桌面应用
+
+> 要求：Windows 10/11，本机已安装 Google Chrome 或 Microsoft Edge。
+
+### 1. 安装到 Antigravity
+
+在项目目录下使用 PowerShell 运行：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install-shortcut.ps1
+```
+
+如需还原原始快捷方式：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\restore-shortcut.ps1
+```
+
+### 2. 安装到 DeepSeek Harness
+
+在项目目录下使用 PowerShell 运行：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install-deepseek-shortcut.ps1
+```
+
+如需还原原始快捷方式：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\restore-deepseek-shortcut.ps1
+```
+
+> **提示**：如果你之前将应用固定在 Windows 任务栏，安装后建议取消固定旧的任务栏图标，再把更新后的桌面快捷方式重新拖回任务栏固定。
+
+---
+
+## ⚙️ Customization / 自定义配置
+
+- **修改默认欢迎语**：打开 `index.html` 或 `deepseek.html`，修改 `INITIAL_TEXT` 常量（默认为 `Welcome Graphene`）。
+- **启用 F11 真全屏（隐藏任务栏）**：在对应的 `.vbs` 或快捷方式参数中为启动脚本传入 `-TrueFullscreen`。
+- **仅预览全屏启动效果（不拉起应用）**：
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\launch-antigravity.ps1 -SplashOnly
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\launch-deepseek.ps1 -SplashOnly
+  ```
+
+---
+
+## 📁 Project Structure / 目录结构
+
+```text
+welcome-splash/
+├── index.html                       # Antigravity / Gemini 4-point star splash
+├── deepseek.html                    # DeepSeek whale logo splash
+├── launch-antigravity.ps1 / .vbs    # Silent Windows launcher for Antigravity
+├── install-shortcut.ps1             # Backup & install Antigravity shortcuts
+├── restore-shortcut.ps1             # Restore original Antigravity shortcuts
+├── launch-deepseek.ps1 / .vbs       # Silent Windows launcher for DeepSeek Harness
+├── install-deepseek-shortcut.ps1    # Backup & install DeepSeek Harness shortcuts
+├── restore-deepseek-shortcut.ps1    # Restore original DeepSeek Harness shortcuts
+├── .gitignore                       # Excludes local backup-*.json & profiles
+├── LICENSE                          # MIT License
+└── README.md
+```
+
+---
+
+## 📄 License
+
+[MIT](./LICENSE)

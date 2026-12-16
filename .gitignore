@@ -1,0 +1,8 @@
+# Local machine shortcut backups (contain user-specific paths)
+backup-*.json
+
+# Local browser splash profiles & temp files
+.splash-profile/
+*.log
+.DS_Store
+Thumbs.db
