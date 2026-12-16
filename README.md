@@ -74,9 +74,40 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\restore-deepseek-shortcut.
 
 ---
 
-## ⚙️ Customization / 自定义配置
+## ⚙️ Customization / 5 秒自由定制开头文字与字体
 
-- **修改默认欢迎语**：打开 `index.html` 或 `deepseek.html`，修改 `INITIAL_TEXT` 常量（默认为 `Welcome Graphene`）。
+任何人都可以用以下任意一种方式，将开头的欢迎文字改成自己的名字、昵称或任意标语（支持英文、中文、数字与符号）：
+
+### 方式 1：运行一键改字向导（Windows 最推荐）
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\customize.ps1
+```
+
+按提示输入你想显示的开头文字（例如 `Welcome Alex`、`你好 世界`）并选择字体风格，会自动写入 `splash-config.js`，**桌面 Antigravity 与 DeepSeek 快捷方式下次启动立即生效**。
+
+### 方式 2：直接修改 `splash-config.js`
+
+打开根目录的 `splash-config.js`，修改 `text`（以及可选的 `font`）：
+
+```js
+window.SPLASH_CONFIG = {
+  text: 'Welcome YourName',    // 任意英文 / 中文 / 数字 / 符号
+  font: 'cursive-vector',      // 'cursive-vector' | 'calligraphy' | 'modern' | 'serif' | 'mono' | 'custom'
+  customFont: ''               // 当 font 为 'custom' 时填写任意本机字体名（如 'KaiTi'）
+};
+```
+
+### 方式 3：浏览器内可视化定制并导出配置
+
+打开 `index.html` 或 `deepseek.html`，将鼠标移到页面底部边缘呼出悬浮栏：
+- 直接输入新文字回车即可实时预览（浏览器预览会自动记住）；
+- 可切换 5 种字体风格或自定义系统字体；
+- 点击 **Save Config** 一键导出 `splash-config.js` 覆盖到项目目录即可同步至桌面启动器。
+
+### 更多进阶参数
+
+- **URL 临时覆盖**：支持 `?text=Welcome+YourName&font=serif&loop=1`
 - **启用 F11 真全屏（隐藏任务栏）**：在对应的 `.vbs` 或快捷方式参数中为启动脚本传入 `-TrueFullscreen`。
 - **仅预览全屏启动效果（不拉起应用）**：
   ```powershell
@@ -90,6 +121,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\restore-deepseek-shortcut.
 
 ```text
 welcome-splash/
+├── splash-config.js                 # Shared opening text & font config
+├── customize.ps1                    # Interactive 5-second text/font customizer
 ├── index.html                       # Antigravity / Gemini 4-point star splash
 ├── deepseek.html                    # DeepSeek whale logo splash
 ├── launch-antigravity.ps1 / .vbs    # Silent Windows launcher for Antigravity

@@ -181,9 +181,61 @@
       transition: border-color 0.2s, background 0.2s;
     }
 
-    #text-input:focus {
+    #text-input:focus,
+    #custom-font-input:focus,
+    #font-select:focus {
       border-color: rgba(154, 198, 255, 0.55);
       background: rgba(255, 255, 255, 0.1);
+    }
+
+    #font-select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(24, 25, 34, 0.92);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    #custom-font-input {
+      width: 130px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+      display: none;
+    }
+
+    #custom-font-input.show {
+      display: inline-block;
+    }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(8px);
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(24, 26, 36, 0.88);
+      border: 1px solid rgba(160, 200, 255, 0.32);
+      color: rgba(244, 246, 255, 0.95);
+      font-size: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 30;
+      backdrop-filter: blur(12px);
+    }
+
+    #toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     .hud-btn {
@@ -245,21 +297,32 @@
   </div>
 
   <!-- Auto-hiding bottom glass pill (hover bottom edge to customize) -->
+  <div id="toast" role="status" aria-live="polite"></div>
   <div id="hud-zone">
     <div id="hud">
-      <input id="text-input" type="text" maxlength="24" value="Welcome Graphene" placeholder="Welcome Graphene..." aria-label="Splash text" />
+      <input id="text-input" type="text" maxlength="32" value="Welcome Graphene" placeholder="输入自定义欢迎文字..." aria-label="Splash text" />
+      <select id="font-select" aria-label="Font style" title="Choose font style">
+        <option value="cursive-vector">Apple 手写连笔</option>
+        <option value="calligraphy">艺术书法体</option>
+        <option value="modern">极简纤细体</option>
+        <option value="serif">优雅衬线体</option>
+        <option value="mono">极客等宽体</option>
+        <option value="custom">自定义字体...</option>
+      </select>
+      <input id="custom-font-input" type="text" maxlength="48" placeholder="字体名 (如 KaiTi)" aria-label="Custom font family" />
       <button class="hud-btn" id="btn-play">Replay</button>
       <div class="hud-divider"></div>
       <button class="hud-btn" data-preset="Welcome Graphene">Welcome Graphene</button>
-      <button class="hud-btn" data-preset="Graphene">Graphene</button>
       <button class="hud-btn" data-preset="Welcome 石墨烯">Welcome 石墨烯</button>
-      <button class="hud-btn" data-preset="Antigravity">Antigravity</button>
+      <button class="hud-btn" data-preset="DeepSeek">DeepSeek</button>
       <div class="hud-divider"></div>
+      <button class="hud-btn" id="btn-export-cfg" title="Export splash-config.js for desktop launcher">Save Config</button>
       <button class="hud-btn" id="btn-loop" title="Loop splash continuously">Loop: Off</button>
       <button class="hud-btn" id="btn-fullscreen" title="Toggle Fullscreen (F)">Fullscreen</button>
     </div>
   </div>
 
+  <script src="./splash-config.js" onerror="void 0"></script>
   <script>
     (() => {
       'use strict';
@@ -268,9 +331,25 @@
       // 1. CONFIGURATION & TIMELINE (matches the Douyin video choreography)
       // =========================================================================
       const PARAMS = new URLSearchParams(window.location.search);
-      const INITIAL_TEXT = (PARAMS.get('text') || 'Welcome Graphene').trim() || 'Welcome Graphene';
-      const INITIAL_LOOP = PARAMS.get('loop') === '1';
       const SPLASH_MODE = PARAMS.get('mode') === 'splash';
+      const STORAGE_KEY = 'welcome_splash_prefs_v1';
+      const FILE_CFG = (typeof window.SPLASH_CONFIG === 'object' && window.SPLASH_CONFIG) ? window.SPLASH_CONFIG : {};
+      let SAVED_CFG = {};
+      if (!SPLASH_MODE) {
+        try { SAVED_CFG = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (_) {}
+      }
+
+      const INITIAL_TEXT = (PARAMS.get('text') || SAVED_CFG.text || FILE_CFG.text || 'Welcome Graphene').trim() || 'Welcome Graphene';
+      const INITIAL_FONT = (PARAMS.get('font') || SAVED_CFG.font || FILE_CFG.font || 'cursive-vector').trim() || 'cursive-vector';
+      const INITIAL_CUSTOM_FONT = (PARAMS.get('customFont') || SAVED_CFG.customFont || FILE_CFG.customFont || '').trim();
+      const INITIAL_LOOP = PARAMS.get('loop') === '1';
+
+      const FONT_PRESETS = {
+        calligraphy: { weight: '400', style: 'italic', family: '"Segoe Script", "Brush Script MT", "Snell Roundhand", "STKaiti", "KaiTi", cursive' },
+        modern:      { weight: '200', style: 'normal', family: '"SF Pro Display", "Segoe UI Light", "PingFang SC", "Microsoft YaHei UI", sans-serif' },
+        serif:       { weight: '400', style: 'italic', family: '"Georgia", "Playfair Display", "Songti SC", "STSong", "SimSun", serif' },
+        mono:        { weight: '300', style: 'normal', family: '"JetBrains Mono", "Cascadia Code", "Fira Code", "Consolas", "Microsoft YaHei", monospace' }
+      };
 
       let splashClosed = false;
       function finishSplash() {
@@ -1066,12 +1145,12 @@
             continue;
           }
 
-          // Graceful fallback for any other Unicode / CJK characters typed by the user
-          if (/[\u4e00-\u9fff]/.test(ch)) {
-            flushLatin(false);
-            fallbackChars.push({ ch, x: cursorX + 56, y: -54 });
-            cursorX += 116;
-          }
+          // Graceful glowing fallback for any other Unicode / CJK / numbers / symbols typed by the user
+          flushLatin(false);
+          const isWide = /[\u2e80-\u9fff\uf900-\ufaff\u3000-\u30ff\uff00-\uffef]/.test(ch);
+          const adv = isWide ? 114 : 62;
+          fallbackChars.push({ ch, x: cursorX + adv * 0.5, y: -54, isWide });
+          cursorX += adv + 4;
         }
 
         // If the wordmark ended with Latin letters, add the classic upward ending flourish
@@ -1183,8 +1262,14 @@
       const glowCanvas = document.createElement('canvas');
       const glowCtx = glowCanvas.getContext('2d');
 
+      // Offscreen typography buffer for custom font modes
+      const typoCanvas = document.createElement('canvas');
+      const typoCtx = typoCanvas.getContext('2d');
+
       let W = 0, H = 0, DPR = 1;
       let currentText = INITIAL_TEXT;
+      let currentFont = INITIAL_FONT;
+      let currentCustomFont = INITIAL_CUSTOM_FONT;
       let loopMode = INITIAL_LOOP;
 
       let wordStrokes = []; // array of { points, totalLen, startD, endD, isCJK }
@@ -1192,12 +1277,61 @@
       let wordBounds = { minX: 0, maxX: 1, scale: 1 };
       let wordAccents = [];
       let wordFallbackChars = [];
+      let typoLayout = { minX: 0, maxX: 1, cy: 0, fontSize: 96, ready: false };
       let ribbonPath = null;
       let starRadius = 110;
       let strokeBaseWidth = 6.5;
 
       let startTime = performance.now();
       let revealed = false;
+
+      function resolveCanvasFont(fontSize) {
+        if (currentFont === 'custom' && currentCustomFont) {
+          const safe = currentCustomFont.replace(/["\\]/g, '');
+          return `300 ${fontSize}px "${safe}", "PingFang SC", "Microsoft YaHei", sans-serif`;
+        }
+        const preset = FONT_PRESETS[currentFont] || FONT_PRESETS.calligraphy;
+        return `${preset.style} ${preset.weight} ${fontSize}px ${preset.family}`;
+      }
+
+      function buildTypographyBuffer() {
+        const cx = W * 0.5;
+        const cy = H * 0.49;
+        const maxW = Math.min(W * 0.78, 1120);
+        let fontSize = Math.round(Math.min(H * 0.19, 152));
+
+        typoCtx.save();
+        typoCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        typoCtx.clearRect(0, 0, W, H);
+        typoCtx.font = resolveCanvasFont(fontSize);
+        let measured = Math.max(40, typoCtx.measureText(currentText).width);
+        if (measured > maxW) {
+          fontSize = Math.max(28, Math.floor(fontSize * (maxW / measured)));
+          typoCtx.font = resolveCanvasFont(fontSize);
+          measured = Math.max(40, typoCtx.measureText(currentText).width);
+        }
+
+        const minX = cx - measured * 0.5;
+        const maxX = cx + measured * 0.5;
+        const grad = typoCtx.createLinearGradient(minX, cy, maxX, cy);
+        for (const [stop, rgb] of STROKE_PALETTE) {
+          grad.addColorStop(stop, `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`);
+        }
+
+        typoCtx.textAlign = 'center';
+        typoCtx.textBaseline = 'middle';
+        typoCtx.lineJoin = 'round';
+        typoCtx.lineCap = 'round';
+
+        typoCtx.fillStyle = grad;
+        typoCtx.fillText(currentText, cx, cy);
+        typoCtx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        typoCtx.lineWidth = Math.max(0.8, fontSize * 0.014);
+        typoCtx.strokeText(currentText, cx, cy);
+        typoCtx.restore();
+
+        typoLayout = { minX, maxX, cy, fontSize, ready: true };
+      }
 
       function rebuildSceneGeometry() {
         const { strokes: rawStrokes, accents: rawAccents, fallbackChars: rawFallback } = buildWordData(currentText);
@@ -1232,6 +1366,19 @@
 
         const cx = W * 0.5;
         const cy = H * 0.49;
+
+        if (currentFont !== 'cursive-vector') {
+          buildTypographyBuffer();
+          wordStrokes = [];
+          wordAccents = [];
+          wordFallbackChars = [];
+          wordBounds = { minX: typoLayout.minX, maxX: typoLayout.maxX, scale: typoLayout.fontSize / 120 };
+          strokeBaseWidth = Math.max(3.6, Math.min(7.8, typoLayout.fontSize * 0.055));
+          starRadius = Math.min(W, H) * 0.195;
+        } else {
+          typoLayout.ready = false;
+        }
+
         const offsetX = cx - ((minX + maxX) * 0.5) * scale;
         const offsetY = cy - ((minY + maxY) * 0.5) * scale;
 
@@ -1245,6 +1392,7 @@
         starRadius = Math.min(W, H) * 0.195;
 
         // Build smooth uniform-arc-length polylines + sequential timeline with brief pen-lift hops
+        if (currentFont === 'cursive-vector') {
         wordStrokes = [];
         let timelineCursor = 0;
         let prevEndPt = null;
@@ -1308,14 +1456,18 @@
           ch: fc.ch,
           x: fc.x * scale + offsetX,
           y: fc.y * scale + offsetY,
+          isWide: fc.isWide,
           uColor: clamp01(((fc.x * scale + offsetX) - wordBounds.minX) / Math.max(1, wordBounds.maxX - wordBounds.minX))
         }));
+        }
 
         // Build sweeping counter-clockwise ribbon from last stroke end -> over top -> whale dorsal peak
         const lastStroke = wordStrokes[wordStrokes.length - 1];
-        const endPt = lastStroke
-          ? lastStroke.points[lastStroke.points.length - 1]
-          : { x: wordBounds.maxX, y: cy };
+        const endPt = currentFont !== 'cursive-vector'
+          ? { x: typoLayout.maxX + 6, y: cy + typoLayout.fontSize * 0.14 }
+          : (lastStroke
+            ? lastStroke.points[lastStroke.points.length - 1]
+            : { x: wordBounds.maxX, y: cy });
         const logoEntryX = cx + DS_OUTER_RAW[0][0] * starRadius;
         const logoEntryY = cy + DS_OUTER_RAW[0][1] * starRadius;
 
@@ -1346,6 +1498,9 @@
 
         crispCanvas.width = stage.width;
         crispCanvas.height = stage.height;
+
+        typoCanvas.width = stage.width;
+        typoCanvas.height = stage.height;
 
         // Half-resolution bloom canvas for buttery performance + rich Gaussian spread
         glowCanvas.width = Math.max(1, Math.round(W * 0.5));
@@ -1602,9 +1757,9 @@
         const ry = starRadius;
 
         // -----------------------------------------------------------------------
-        // PHASE 1 & 2: Multi-Stroke Wordmark (writes 0.45 -> 5.45, fades 5.45 -> 6.70)
+        // PHASE 1 & 2: Multi-Stroke Wordmark OR Custom Font Sweep (writes 0.45 -> 5.45)
         // -----------------------------------------------------------------------
-        if ((wordStrokes.length > 0 || wordFallbackChars.length > 0) && sec >= TIMING.blackIntro && sec < TIMING.starDrawEnd) {
+        if ((typoLayout.ready || wordStrokes.length > 0 || wordFallbackChars.length > 0) && sec >= TIMING.blackIntro && sec < TIMING.starDrawEnd) {
           const writeDur = TIMING.writeEnd - TIMING.blackIntro;
           const rawProg = clamp01((sec - TIMING.blackIntro) / writeDur);
 
@@ -1627,6 +1782,33 @@
             let activeTip = null;
             let activeTipIntensity = 1.0;
 
+            if (typoLayout.ready) {
+              const spanX = Math.max(1, typoLayout.maxX - typoLayout.minX);
+              const feather = Math.max(26, spanX * 0.09);
+              const edgeX = lerp(typoLayout.minX - feather * 0.6, typoLayout.maxX + feather, easedProg);
+
+              crispCtx.save();
+              crispCtx.setTransform(1, 0, 0, 1, 0, 0);
+              crispCtx.drawImage(typoCanvas, 0, 0);
+              crispCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+              if (easedProg < 0.998) {
+                crispCtx.globalCompositeOperation = 'destination-in';
+                const mask = crispCtx.createLinearGradient(edgeX - feather, cy - 28, edgeX + feather * 0.35, cy + 28);
+                mask.addColorStop(0, 'rgba(255,255,255,1)');
+                mask.addColorStop(1, 'rgba(255,255,255,0)');
+                crispCtx.fillStyle = mask;
+                crispCtx.fillRect(0, 0, W, H);
+              }
+              crispCtx.restore();
+
+              if (sec <= TIMING.writeEnd) {
+                const tipX = clamp01(easedProg) * spanX + typoLayout.minX;
+                const waveY = Math.sin(easedProg * Math.PI * 10) * (typoLayout.fontSize * 0.16);
+                activeTip = { x: tipX, y: cy + waveY };
+                activeTipIntensity = 0.95;
+              }
+            } else {
             for (let i = 0; i < wordStrokes.length; i++) {
               const s = wordStrokes[i];
               const strokeWidth = s.isCJK ? strokeBaseWidth * 0.90 : strokeBaseWidth;
@@ -1667,22 +1849,30 @@
 
             renderWordAccents(crispCtx, easedProg);
 
-            // Render any unmapped fallback CJK characters with matching pastel gradient
+            // Render any unmapped fallback CJK / digits / symbols with matching pastel gradient & glow
             if (wordFallbackChars.length > 0) {
-              const fontSize = Math.round(118 * wordBounds.scale);
-              crispCtx.font = `300 ${fontSize}px "KaiTi", "STKaiti", "Songti SC", "PingFang SC", serif`;
+              const fontSize = Math.round(114 * wordBounds.scale);
+              crispCtx.font = `300 ${fontSize}px "STKaiti", "KaiTi", "Songti SC", "PingFang SC", "Segoe UI Light", sans-serif`;
               crispCtx.textAlign = 'center';
               crispCtx.textBaseline = 'middle';
               for (const fc of wordFallbackChars) {
-                const show = clamp01((easedProg - fc.uColor * 0.85) / 0.15);
+                const show = clamp01((easedProg - fc.uColor * 0.86) / 0.14);
                 if (show <= 0.01) continue;
                 const rgb = samplePalette(fc.uColor);
                 crispCtx.save();
                 crispCtx.globalAlpha = easeOutCubic(show);
                 crispCtx.fillStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
                 crispCtx.fillText(fc.ch, fc.x, fc.y);
+                crispCtx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+                crispCtx.lineWidth = Math.max(0.8, fontSize * 0.015);
+                crispCtx.strokeText(fc.ch, fc.x, fc.y);
                 crispCtx.restore();
+                if (show < 0.98 && sec <= TIMING.writeEnd) {
+                  activeTip = { x: fc.x, y: fc.y };
+                  activeTipIntensity = 0.9;
+                }
               }
+            }
             }
 
             crispCtx.restore();
@@ -1877,8 +2067,37 @@
       const revealEl = document.getElementById('app-reveal');
       const revealGreetingEl = document.getElementById('reveal-greeting');
       const textInput = document.getElementById('text-input');
+      const fontSelect = document.getElementById('font-select');
+      const customFontInput = document.getElementById('custom-font-input');
+      const exportCfgBtn = document.getElementById('btn-export-cfg');
+      const toastEl = document.getElementById('toast');
       const hudEl = document.getElementById('hud');
       const loopBtn = document.getElementById('btn-loop');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('visible'), 2400);
+      }
+
+      function savePreferences() {
+        if (SPLASH_MODE) return;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            text: currentText,
+            font: currentFont,
+            customFont: currentCustomFont
+          }));
+        } catch (_) {}
+      }
+
+      function syncCustomFontField() {
+        if (!customFontInput) return;
+        customFontInput.classList.toggle('show', currentFont === 'custom');
+      }
 
       function updateGreetingText() {
         const trimmed = currentText.trim();
@@ -1894,15 +2113,31 @@
           : 'Hey there, what should we build today?';
       }
 
-      function restartAnimation(newText) {
+      function restartAnimation(newText, newFont, newCustomFont) {
+        let changed = false;
         if (typeof newText === 'string') {
           const cleaned = newText.trim();
           if (cleaned) {
             currentText = cleaned;
             textInput.value = cleaned;
-            rebuildSceneGeometry();
-            updateGreetingText();
+            changed = true;
           }
+        }
+        if (typeof newFont === 'string' && newFont) {
+          currentFont = newFont;
+          if (fontSelect) fontSelect.value = newFont;
+          syncCustomFontField();
+          changed = true;
+        }
+        if (typeof newCustomFont === 'string') {
+          currentCustomFont = newCustomFont.trim();
+          if (customFontInput) customFontInput.value = currentCustomFont;
+          changed = true;
+        }
+        if (changed) {
+          savePreferences();
+          rebuildSceneGeometry();
+          updateGreetingText();
         }
         revealed = false;
         revealEl.classList.remove('visible');
@@ -1951,6 +2186,9 @@
 
       // Event bindings
       textInput.value = currentText;
+      if (fontSelect) fontSelect.value = currentFont;
+      if (customFontInput) customFontInput.value = currentCustomFont;
+      syncCustomFontField();
       updateGreetingText();
       if (loopMode) {
         loopBtn.classList.add('active');
@@ -1958,11 +2196,11 @@
       }
 
       document.getElementById('btn-play').addEventListener('click', () => {
-        restartAnimation(textInput.value);
+        restartAnimation(textInput.value, fontSelect?.value, customFontInput?.value);
       });
 
       document.getElementById('btn-replay-main').addEventListener('click', () => {
-        restartAnimation(textInput.value);
+        restartAnimation(textInput.value, fontSelect?.value, customFontInput?.value);
       });
 
       document.getElementById('btn-customize').addEventListener('click', () => {
@@ -1973,10 +2211,56 @@
 
       textInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
-          restartAnimation(textInput.value);
+          restartAnimation(textInput.value, fontSelect?.value, customFontInput?.value);
           textInput.blur();
         }
       });
+
+      if (fontSelect) {
+        fontSelect.addEventListener('change', () => {
+          currentFont = fontSelect.value;
+          syncCustomFontField();
+          if (currentFont === 'custom') {
+            customFontInput?.focus();
+          } else {
+            restartAnimation(textInput.value, currentFont, customFontInput?.value);
+          }
+        });
+      }
+
+      if (customFontInput) {
+        customFontInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            restartAnimation(textInput.value, 'custom', customFontInput.value);
+            customFontInput.blur();
+          }
+        });
+      }
+
+      if (exportCfgBtn) {
+        exportCfgBtn.addEventListener('click', () => {
+          const t = (textInput.value || currentText).trim() || 'Welcome Graphene';
+          const f = fontSelect ? fontSelect.value : currentFont;
+          const cf = customFontInput ? customFontInput.value.trim() : currentCustomFont;
+          restartAnimation(t, f, cf);
+          const content = [
+            '// Shared startup splash configuration (drop into your welcome-splash folder)',
+            'window.SPLASH_CONFIG = {',
+            `  text: ${JSON.stringify(t)},`,
+            `  font: ${JSON.stringify(f)},`,
+            `  customFont: ${JSON.stringify(cf)}`,
+            '};',
+            ''
+          ].join('\n');
+          const blob = new Blob([content], { type: 'application/javascript;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'splash-config.js';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+          showToast('Saved! Drop splash-config.js into folder to apply to desktop apps.');
+        });
+      }
 
       document.querySelectorAll('[data-preset]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -2007,7 +2291,7 @@
           }
           return;
         }
-        if (document.activeElement === textInput) return;
+        if (document.activeElement === textInput || document.activeElement === customFontInput) return;
         if (e.code === 'Space') {
           e.preventDefault();
           restartAnimation();
