@@ -6,6 +6,16 @@ Zero-dependency HTML5 Canvas startup splash animation featuring Apple-style glow
 
 ---
 
+## 🌐 Live Demo / 在线一键体验
+
+无需下载，点击即可在浏览器直接体验完整启动动画（鼠标移到底部边缘可自由修改开头文字与字体）：
+
+- ✨ **Antigravity / Gemini 四芒星版**：https://shimoxi2008.github.io/ai-app-welcome-splash/
+- 🐋 **DeepSeek 蓝鲸版**：https://shimoxi2008.github.io/ai-app-welcome-splash/deepseek.html
+- 🎨 **URL 自定义文字示例**：[Welcome YourName (在线预览)](https://shimoxi2008.github.io/ai-app-welcome-splash/?text=Welcome+YourName)
+
+---
+
 ## ✨ Features / 核心特性
 
 - **Pure HTML5 Canvas & Zero Dependencies**：单文件即可直接在任意现代浏览器打开，无需 Node/构建工具或外部字体。
