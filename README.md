@@ -51,7 +51,7 @@ Zero-dependency HTML5 Canvas startup splash animation featuring Apple-style glow
 
 ## 🧩 DeepSeek Harness (DSH) 原生桌面插件（推荐）
 
-仓库内已提供标准 DSH Cordis 桌面插件 [`dsh-whale-welcome-splash/`](./dsh-whale-welcome-splash/)（默认首次安装显示 `Welcome DeepSeek`）：
+已发布独立插件仓库：[Shimoxi2008/dsh-whale-welcome-splash](https://github.com/Shimoxi2008/dsh-whale-welcome-splash)（默认首次安装显示 `Welcome DeepSeek`）：
 
 - **内置可视化设置页**：安装后在 DeepSeek Harness **设置 →「蓝鲸启动动画」** 中直接自定义欢迎文字内容、6 种字体样式（含自定义本机字体）与 `40px ~ 160px` 字号大小，支持实时预览与一键重播。
 - **严格宿主尺寸自适应**：禁止强制全屏，基于 `ResizeObserver` 自动适配宿主窗口尺寸（标准/紧凑/竖屏/超宽窗口均零裁切、蓝鲸 1:1 等比不变形）。
@@ -61,16 +61,12 @@ Zero-dependency HTML5 Canvas startup splash animation featuring Apple-style glow
 完全退出 DeepSeek Harness Desktop 后运行：
 
 ```bash
-dsh plugin --profile desktop add https://raw.githubusercontent.com/Shimoxi2008/ai-app-welcome-splash/main/dsh-whale-welcome-splash/dsh-whale-welcome-splash-1.0.0.tgz
+dsh plugin --profile desktop add github:Shimoxi2008/dsh-whale-welcome-splash
 ```
 
-或在克隆仓库后运行：
+或在 DeepSeek Harness **插件管理 → 添加插件** 中直接填入 `github:Shimoxi2008/dsh-whale-welcome-splash`。
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\dsh-whale-welcome-splash\install.ps1
-```
-
-详细文档与卸载说明见 [`dsh-whale-welcome-splash/README.md`](./dsh-whale-welcome-splash/README.md)。
+详细文档与卸载说明见 [dsh-whale-welcome-splash 仓库](https://github.com/Shimoxi2008/dsh-whale-welcome-splash)。
 
 ---
 
