@@ -1,179 +1,149 @@
-# Welcome Splash — Apple-Style Cursive × AI Logo Startup Animation
+# Antigravity Welcome Splash — Official Antigravity Plugin × AI Startup Animation
 
-零依赖、纯 HTML5 Canvas 打造的 Apple 风格霓虹手写体启动动画，内置 **Antigravity 反重力 Logo** 与 **DeepSeek 蓝鲸** 双版本，并同时提供 **DSH 原生桌面插件** 与 Windows 无侵入式桌面启动器。
+零依赖、纯 HTML5 Canvas 打造的 Apple 风格霓虹手写体启动动画，**本仓库根目录即为标准 Google Antigravity 原生插件（`antigravity-welcome-splash`）**，内置官方 **Antigravity 彩色渐变 Logo**、可视化设置界面（自由修改欢迎文字、字体样式与字号大小）、自适应视口渲染（禁止强制全屏、零裁切不变形）以及 Windows 无侵入式启动器；同时附带 **DeepSeek 蓝鲸版** 动画与独立 DSH 插件仓库链接。
 
-Zero-dependency HTML5 Canvas startup splash animation featuring Apple-style glowing cursive handwriting, GPU-accelerated optical bloom, and expanding logo ripple portals for **Google Antigravity** and **DeepSeek Harness (DeepSeek whale)** — complete with native DSH desktop plugins and non-invasive Windows desktop launchers.
+Zero-dependency HTML5 Canvas startup splash animation & native **Google Antigravity Plugin** (`plugin.json` + `skills/welcome-splash/SKILL.md` + visual `settings.html` studio + non-invasive Windows launcher) featuring Apple-style glowing cursive handwriting and the official **Antigravity** multi-color arch logo.
 
 ---
 
 ## 🌐 Live Demo / 在线一键体验
 
-无需下载，点击即可在浏览器直接体验完整启动动画（鼠标移到底部边缘可自由修改开头文字与字体）：
+无需下载，点击即可在浏览器直接体验或打开可视化设置面板：
 
-- ✨ **Antigravity 反重力版**：https://shimoxi2008.github.io/ai-app-welcome-splash/
-- 🐋 **DeepSeek 蓝鲸版**：https://shimoxi2008.github.io/ai-app-welcome-splash/deepseek.html
-- 🧩 **DSH 反重力插件多尺寸自适应预览**：https://shimoxi2008.github.io/ai-app-welcome-splash/dsh-antigravity-welcome-splash/preview/
-- 🧩 **DSH 蓝鲸插件多尺寸自适应预览**：https://shimoxi2008.github.io/ai-app-welcome-splash/dsh-whale-welcome-splash/preview/
-- 🎨 **URL 自定义文字示例**：[Welcome YourName (在线预览)](https://shimoxi2008.github.io/ai-app-welcome-splash/?text=Welcome+YourName)
+- ✨ **Antigravity 反重力版动画**：https://shimoxi2008.github.io/ai-app-welcome-splash/
+- 🎨 **Antigravity 可视化设置界面（改文字/字体/字号 + 多窗口自适应预览）**：https://shimoxi2008.github.io/ai-app-welcome-splash/settings.html
+- 🐋 **DeepSeek 蓝鲸版动画**：https://shimoxi2008.github.io/ai-app-welcome-splash/deepseek.html
+- 🔗 **URL 自定义参数示例**：[Welcome YourName (在线预览)](https://shimoxi2008.github.io/ai-app-welcome-splash/?text=Welcome+YourName&fontSize=112)
+
+---
+
+## 🧩 Install as an Antigravity Plugin / 安装为 Antigravity 原生插件
+
+本仓库已包含标准 Antigravity 插件清单 [`plugin.json`](./plugin.json)、插件图标 [`assets/logo.svg`](./assets/logo.svg) 以及内置技能 [`skills/welcome-splash/SKILL.md`](./skills/welcome-splash/SKILL.md)（首次安装默认显示 `Welcome Antigravity`）。
+
+### 方式 1：使用 Antigravity CLI 一键安装（推荐）
+
+```bash
+agy plugin install https://github.com/Shimoxi2008/ai-app-welcome-splash
+```
+
+### 方式 2：克隆到 Antigravity 插件目录（全平台通用）
+
+**Windows (PowerShell)：**
+
+```powershell
+git clone https://github.com/Shimoxi2008/ai-app-welcome-splash.git "$env:USERPROFILE\.gemini\config\plugins\antigravity-welcome-splash"
+```
+
+**macOS / Linux：**
+
+```bash
+git clone https://github.com/Shimoxi2008/ai-app-welcome-splash.git ~/.gemini/config/plugins/antigravity-welcome-splash
+```
+
+或下载仓库后直接运行一键安装脚本（自动复制到 Antigravity 插件目录并可选配置桌面启动快捷方式）：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install-agy-plugin.ps1 -WithShortcut
+```
+
+### 安装后的对话指令与可视化设置
+
+安装完成后，Antigravity 会自动发现 `antigravity-welcome-splash` 插件，你可以直接在对话中对 Antigravity 说：
+
+- **启用桌面启动动画**：「帮我安装并启用 Antigravity 反重力启动动画」
+- **可视化自定义**：「打开反重力启动动画的可视化设置页面，修改欢迎文字、字体和字号」
+- **一句话改字/改字号**：「把启动动画欢迎文字改成 Welcome Alex，字号设为 120px」
+- **一键还原**：「帮我恢复 Antigravity 原始快捷方式」
+
+也可以在插件目录手动启动本地可视化设置中心（点击「保存设置」直接写入 `splash-config.js`）：
+
+```powershell
+node .\settings-server.mjs
+```
 
 ---
 
 ## ✨ Features / 核心特性
 
-- **Pure HTML5 Canvas & Zero Dependencies**：单文件即可直接在任意现代浏览器打开，无需 Node/构建工具或外部字体。
-- **Calligraphic Single-Stroke Engine**：采用向心 Catmull-Rom 样条曲线、下笔压感粗细变化与双层离屏高斯柔光，还原流畅霓虹手写效果；支持任意英文连笔词（自动处理 `i`/`j` 补点、`t` 补横）以及内置手写笔顺中文路径（`石` `墨` `烯`）。
-- **Dual Brand Editions / 双主题版本**：
-  - `index.html`：**Antigravity 反重力版** — 手写问候 → 逆时针彗尾光弧 → 官方 Antigravity 拱形轮廓描边与黄/绿/红/蓝多维径向渐变填充 → 7 层彩色同心反重力涟漪扩散。
-  - `deepseek.html`：**DeepSeek 版** — 手写问候 → 逆时针光弧 → 精确矢量 DeepSeek 蓝鲸轮廓描边与皇家蓝（`#4D6BFE`）实体填充 → 7 层深海蓝/冰青色同心鲸鱼涟漪扩散。
-- **Non-Invasive Windows Launcher / 无侵入式本机启动器**：
-  - 不篡改客户端安装包或签名文件，客户端自动更新后依然生效；
-  - 静默全屏置顶播放启动动画的同时，后台预拉起目标应用并自动最大化铺满屏幕，动画结束瞬间无缝切换；
-  - 安装前自动备份原始快捷方式，支持一键还原。
+- **Native Antigravity Plugin Bundle**：遵循 Antigravity 插件规范（`plugin.json` + `assets/logo.svg` + `skills/welcome-splash/SKILL.md`），可在 Antigravity 的 **Customizations / Plugins** 页面统一开关与管理。
+- **Official Antigravity Logo & Multi-Color Mesh**：精确矢量描绘官方 Antigravity 拱形轮廓与黄/绿/红/蓝径向渐变，配合 7 层彩色同心反重力涟漪转场。
+- **Visual Settings Studio (`settings.html`)**：支持实时修改 **欢迎文字内容**、**6 种字体样式（含自定义本机字体）**、**字号大小（`40px ~ 160px`）** 与 **播放倍速**，并内置标准/紧凑/竖屏/超宽多尺寸窗口模拟预览。
+- **Host-Adaptive Sizing (No Forced Fullscreen)**：严格按宿主视口安全区等比缩放，禁止强制全屏，杜绝任意窗口比例下的画面裁切与 Logo 变形。
+- **Non-Invasive Windows Desktop Integration**：不修改 `Antigravity.exe` 本体文件，安装前自动备份原始快捷方式，支持一键还原。
 
 ---
 
-## 🚀 Quick Preview / 浏览器直接预览
+## 🐋 DeepSeek Harness (DSH) 独立蓝鲸插件
 
-双击打开以下任意文件即可在浏览器中预览完整动画：
+如果你使用 **DeepSeek Harness (DSH)** 桌面端，请使用专门为 DSH 打包的蓝鲸版独立插件仓库：
 
-- **Antigravity (反重力 Logo 版)**：`index.html`
-- **DeepSeek (蓝鲸 Logo 版)**：`deepseek.html`
-
-### 交互与 URL 参数
-
-- **自定义文字**：鼠标移到页面底部边缘呼出半透明悬浮栏，输入任意文案回车即可重播。
-- **快捷键**：`Space` 重播动画 / `F` 切换全屏（在 `?mode=splash` 模式下按 `Esc`、`Space` 或点击屏幕可立即跳过）。
-- **URL 参数**：
-  - `?text=Welcome+YourName` — 指定启动欢迎文案
-  - `?loop=1` — 连续循环播放（适合展示或录屏）
-  - `?mode=splash` — 纯净无边框启动模式（隐藏控制栏与光标，播完自动触发关闭）
+- **独立仓库**：[Shimoxi2008/dsh-whale-welcome-splash](https://github.com/Shimoxi2008/dsh-whale-welcome-splash)
+- **一键安装到 DSH Desktop**：
+  ```bash
+  dsh plugin --profile desktop add github:Shimoxi2008/dsh-whale-welcome-splash
+  ```
 
 ---
 
-## 🧩 DeepSeek Harness (DSH) 原生桌面插件（双版本可选）
+## ⚙️ Manual CLI Customization / 命令行快捷配置（可选）
 
-提供 **Antigravity 反重力版** 与 **DeepSeek 蓝鲸版** 两套标准 DSH Cordis 桌面插件，均支持：
-
-- **内置可视化设置页**：安装后在 DeepSeek Harness 设置页直接自定义欢迎文字内容、6 种字体样式（含自定义本机字体）与 `40px ~ 160px` 字号大小，支持实时预览与当前窗口一键重播。
-- **严格宿主尺寸自适应**：禁止强制全屏，基于 `ResizeObserver` 自动适配宿主窗口尺寸（标准/紧凑/竖屏/超宽窗口均零裁切、Logo 1:1 等比不变形）。
-
-### 1. 反重力 Logo 版插件（默认文案 `Welcome Antigravity`）
-
-目录：[`dsh-antigravity-welcome-splash/`](./dsh-antigravity-welcome-splash/)（含预打包 `.tgz`），完全退出 DeepSeek Harness Desktop 后运行：
-
-```bash
-dsh plugin --profile desktop add https://raw.githubusercontent.com/Shimoxi2008/ai-app-welcome-splash/main/dsh-antigravity-welcome-splash/dsh-antigravity-welcome-splash-1.0.0.tgz
-```
-
-### 2. DeepSeek 蓝鲸版插件（默认文案 `Welcome DeepSeek`）
-
-独立仓库：[Shimoxi2008/dsh-whale-welcome-splash](https://github.com/Shimoxi2008/dsh-whale-welcome-splash)，完全退出 DeepSeek Harness Desktop 后运行：
-
-```bash
-dsh plugin --profile desktop add github:Shimoxi2008/dsh-whale-welcome-splash
-```
-
-或在 DeepSeek Harness **插件管理 → 添加插件** 中直接填入 `github:Shimoxi2008/dsh-whale-welcome-splash`。
-
----
-
-## 🖥️ Windows Desktop Integration / 安装到本机桌面应用（通用快捷方式版）
-
-> 要求：Windows 10/11，本机已安装 Google Chrome 或 Microsoft Edge。
-
-### 1. 安装到 Antigravity
-
-在项目目录下使用 PowerShell 运行：
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install-shortcut.ps1
-```
-
-如需还原原始快捷方式：
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\restore-shortcut.ps1
-```
-
-### 2. 安装到 DeepSeek Harness
-
-在项目目录下使用 PowerShell 运行：
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install-deepseek-shortcut.ps1
-```
-
-如需还原原始快捷方式：
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\restore-deepseek-shortcut.ps1
-```
-
-> **提示**：如果你之前将应用固定在 Windows 任务栏，安装后建议取消固定旧的任务栏图标，再把更新后的桌面快捷方式重新拖回任务栏固定。
-
----
-
-## ⚙️ Customization / 5 秒自由定制开头文字与字体
-
-任何人都可以用以下任意一种方式，将开头的欢迎文字改成自己的名字、昵称或任意标语（支持英文、中文、数字与符号）：
-
-### 方式 1：运行一键改字向导（Windows 最推荐）
+### 1. 交互式改字/改字体/改字号向导
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\customize.ps1
 ```
 
-按提示输入你想显示的开头文字（例如 `Welcome Alex`、`你好 世界`）并选择字体风格，会自动写入 `splash-config.js`，**桌面 Antigravity 与 DeepSeek 快捷方式下次启动立即生效**。
-
-### 方式 2：直接修改 `splash-config.js`
-
-打开根目录的 `splash-config.js`，修改 `text`（以及可选的 `font`）：
+### 2. 直接编辑 `splash-config.js`
 
 ```js
 window.SPLASH_CONFIG = {
-  text: 'Welcome YourName',    // 任意英文 / 中文 / 数字 / 符号
+  text: 'Welcome Antigravity', // 任意英文 / 中文 / 数字 / 符号
   font: 'cursive-vector',      // 'cursive-vector' | 'calligraphy' | 'modern' | 'serif' | 'mono' | 'custom'
-  customFont: ''               // 当 font 为 'custom' 时填写任意本机字体名（如 'KaiTi'）
+  customFont: '',              // 当 font 为 'custom' 时填写本机字体名（如 'KaiTi'）
+  fontSize: 96,                // 字号大小 (40..160)
+  speed: 1,                    // 播放倍速 (0.5..2.0)
+  allowSkip: true              // 允许点击或按 Esc 跳过
 };
 ```
 
-### 方式 3：浏览器内可视化定制并导出配置
+### 3. 手动安装 / 还原 Windows 桌面启动快捷方式
 
-打开 `index.html` 或 `deepseek.html`，将鼠标移到页面底部边缘呼出悬浮栏：
-- 直接输入新文字回车即可实时预览（浏览器预览会自动记住）；
-- 可切换 5 种字体风格或自定义系统字体；
-- 点击 **Save Config** 一键导出 `splash-config.js` 覆盖到项目目录即可同步至桌面启动器。
+```powershell
+# 启用（自动备份原快捷方式）
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install-shortcut.ps1
 
-### 更多进阶参数
+# 仅预览启动动画（不拉起应用）
+powershell -NoProfile -ExecutionPolicy Bypass -File .\launch-antigravity.ps1 -SplashOnly
 
-- **URL 临时覆盖**：支持 `?text=Welcome+YourName&font=serif&loop=1`
-- **启用 F11 真全屏（隐藏任务栏）**：在对应的 `.vbs` 或快捷方式参数中为启动脚本传入 `-TrueFullscreen`。
-- **仅预览全屏启动效果（不拉起应用）**：
-  ```powershell
-  powershell -NoProfile -ExecutionPolicy Bypass -File .\launch-antigravity.ps1 -SplashOnly
-  powershell -NoProfile -ExecutionPolicy Bypass -File .\launch-deepseek.ps1 -SplashOnly
-  ```
+# 还原原始快捷方式
+powershell -NoProfile -ExecutionPolicy Bypass -File .\restore-shortcut.ps1
+```
 
 ---
 
 ## 📁 Project Structure / 目录结构
 
 ```text
-welcome-splash/
-├── dsh-antigravity-welcome-splash/  # Native DSH desktop plugin (Antigravity logo) & .tgz
-├── dsh-whale-welcome-splash/        # Native DSH desktop plugin (DeepSeek whale) & .tgz
-├── splash-config.js                 # Shared opening text & font config
-├── customize.ps1                    # Interactive 5-second text/font customizer
-├── index.html                       # Antigravity logo splash
-├── deepseek.html                    # DeepSeek whale logo splash
-├── launch-antigravity.ps1 / .vbs    # Silent Windows launcher for Antigravity
-├── install-shortcut.ps1             # Backup & install Antigravity shortcuts
-├── restore-shortcut.ps1             # Restore original Antigravity shortcuts
-├── launch-deepseek.ps1 / .vbs       # Silent Windows launcher for DeepSeek Harness
-├── install-deepseek-shortcut.ps1    # Backup & install DeepSeek Harness shortcuts
-├── restore-deepseek-shortcut.ps1    # Restore original DeepSeek Harness shortcuts
-├── .gitignore                       # Excludes local backup-*.json & profiles
-├── LICENSE                          # MIT License
+ai-app-welcome-splash/
+├── plugin.json                      # Antigravity 原生插件清单
+├── assets/
+│   └── logo.svg                     # Antigravity 官方 Logo 插件图标
+├── skills/
+│   └── welcome-splash/SKILL.md      # Antigravity Agent 内置启动动画技能
+├── index.html                       # Antigravity 启动动画（自适应 + 自定义文字/字体/字号）
+├── settings.html                    # 可视化设置与多尺寸预览界面
+├── settings-server.mjs              # 本地设置服务（直写 splash-config.js）
+├── splash-config.js                 # 启动动画默认配置（默认 Welcome Antigravity）
+├── install-agy-plugin.ps1           # 一键安装为本机 Antigravity 插件
+├── customize.ps1                    # 交互式文字/字体/字号配置向导
+├── launch-antigravity.ps1 / .vbs    # 无侵入式 Windows 启动器
+├── install-shortcut.ps1             # 备份并安装 Antigravity 快捷方式
+├── restore-shortcut.ps1             # 一键还原原始快捷方式
+├── deepseek.html                    # DeepSeek 蓝鲸版网页动画
+├── dsh-whale-welcome-splash/        # DeepSeek 蓝鲸版 DSH 插件归档
+├── .gitignore
+├── LICENSE
 └── README.md
 ```
 

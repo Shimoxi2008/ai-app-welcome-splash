@@ -1,12 +1,10 @@
-// Shared startup splash configuration (read automatically by index.html & deepseek.html)
-// Edit `text` below — or run `customize.ps1` — to personalize your opening greeting!
+// Shared Antigravity startup splash configuration.
+// Customize via settings.html, customize.ps1, or directly in Antigravity chat!
 window.SPLASH_CONFIG = {
-  // Opening text shown during the handwriting animation (supports English, Chinese, numbers & symbols)
-  text: 'Welcome Graphene',
-
-  // Font style: 'cursive-vector' (default Apple-style single-stroke) | 'calligraphy' | 'modern' | 'serif' | 'mono' | 'custom'
-  font: 'cursive-vector',
-
-  // Used only when font === 'custom' (any installed system font, e.g. 'KaiTi', 'Segoe Script', 'STXingkai', 'Georgia')
-  customFont: ''
+  text: 'Welcome Antigravity', // Any English / Chinese / numbers / symbols
+  font: 'cursive-vector',      // 'cursive-vector' | 'calligraphy' | 'modern' | 'serif' | 'mono' | 'custom'
+  customFont: '',              // Local font name when font === 'custom' (e.g. 'KaiTi')
+  fontSize: 96,                // Base font size in px (40..160), auto-clamped to viewport safe area
+  speed: 1,                    // Playback speed multiplier (0.5..2.0)
+  allowSkip: true              // Allow click / Esc / Space to skip splash
 };

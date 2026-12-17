@@ -4,13 +4,13 @@ $SplashDir  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ConfigPath = Join-Path $SplashDir 'splash-config.js'
 
 Write-Host ""
-Write-Host "=== Welcome Splash Customizer ===" -ForegroundColor Cyan
-Write-Host "Customize the opening greeting text for Antigravity & DeepSeek splash screens."
+Write-Host "=== Antigravity Welcome Splash Customizer ===" -ForegroundColor Cyan
+Write-Host "Customize the opening greeting text, font style, and font size."
 Write-Host ""
 
-$newText = Read-Host "Enter opening text (e.g. Welcome Alex / Welcome Graphene / Hello World) [default: Welcome Graphene]"
+$newText = Read-Host "Enter opening text (e.g. Welcome Antigravity / Welcome Alex / Hello World) [default: Welcome Antigravity]"
 if ([string]::IsNullOrWhiteSpace($newText)) {
-  $newText = 'Welcome Graphene'
+  $newText = 'Welcome Antigravity'
 }
 $newText = $newText.Trim()
 
@@ -38,16 +38,27 @@ if ($selectedFont -eq 'custom') {
   $customFont = (Read-Host "Enter installed font name (e.g. Georgia, Segoe Script, KaiTi)").Trim()
 }
 
+$rawSize = Read-Host "Enter font size in px [40-160, default: 96]"
+$fontSize = 96
+if (-not [string]::IsNullOrWhiteSpace($rawSize)) {
+  $parsed = 0
+  if ([int]::TryParse($rawSize.Trim(), [ref]$parsed)) {
+    $fontSize = [Math]::Max(40, [Math]::Min(160, $parsed))
+  }
+}
+
 $escapedText = $newText.Replace('\', '\\').Replace("'", "\'")
 $escapedCustom = $customFont.Replace('\', '\\').Replace("'", "\'")
 
 $js = @"
-// Shared startup splash configuration (read automatically by index.html & deepseek.html)
-// Edit ``text`` below -- or run ``customize.ps1`` -- to personalize your opening greeting!
+// Shared Antigravity startup splash configuration
 window.SPLASH_CONFIG = {
   text: '$escapedText',
   font: '$selectedFont',
-  customFont: '$escapedCustom'
+  customFont: '$escapedCustom',
+  fontSize: $fontSize,
+  speed: 1,
+  allowSkip: true
 };
 "@
 
@@ -55,5 +66,5 @@ window.SPLASH_CONFIG = {
 
 Write-Host ""
 Write-Host "Saved to: $ConfigPath" -ForegroundColor Green
-Write-Host "Opening text: $newText | Font: $selectedFont" -ForegroundColor Green
-Write-Host "Next time you launch Antigravity or DeepSeek Harness, your new greeting will play automatically!"
+Write-Host "Opening text: $newText | Font: $selectedFont | Size: ${fontSize}px" -ForegroundColor Green
+Write-Host "Next time you launch Antigravity, your customized splash will play automatically!"

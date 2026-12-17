@@ -1,0 +1,21 @@
+{
+  "name": "antigravity-welcome-splash",
+  "displayName": "Antigravity Welcome Splash",
+  "description": "Apple-style glowing cursive welcome splash animation with the official Antigravity logo, visual settings studio (custom text, font style, font size), and non-invasive Windows startup launcher.",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "Shimoxi2008",
+    "url": "https://github.com/Shimoxi2008"
+  },
+  "homepage": "https://shimoxi2008.github.io/ai-app-welcome-splash/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Shimoxi2008/ai-app-welcome-splash.git"
+  },
+  "suggestedPrompts": [
+    "帮我安装并启用 Antigravity 反重力启动动画",
+    "打开反重力启动动画的可视化设置页面，修改欢迎文字、字体和字号",
+    "把启动动画欢迎文字改成 Welcome Alex，字号设为 112px"
+  ]
+}

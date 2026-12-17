@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Welcome Splash — 可视化设置界面</title>
+  <style>
+    :root {
+      --bg: #0b0d13;
+      --panel: #131722;
+      --layer: #1a2030;
+      --border: rgba(145, 175, 255, 0.18);
+      --text: #eef2ff;
+      --muted: #8f9bb8;
+      --accent: #3b82f6;
+      --ok: #4ade80;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 18px;
+      padding: 18px;
+    }
+    @media (max-width: 960px) {
+      body { grid-template-columns: 1fr; }
+    }
+    .sidebar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: fit-content;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .brand-left img { width: 26px; height: 26px; }
+    .pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.36);
+      color: #93c5fd;
+      white-space: nowrap;
+    }
+    .group {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .g-title {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--layer);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip, .btn {
+      border: 1px solid var(--border);
+      background: var(--layer);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+    .chip:hover, .btn:hover { border-color: var(--accent); }
+    .chip.active {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.24);
+      color: #fff;
+    }
+    .font-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .font-card {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--layer);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .font-card:hover { border-color: var(--accent); }
+    .font-card.active {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.2);
+      box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.38);
+    }
+    .font-card b { font-size: 12px; }
+    .font-card span { font-size: 11px; color: var(--muted); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .status { font-size: 12px; color: var(--ok); min-height: 18px; }
+    .hint { font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+    .toolbar {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .host-shell {
+      border: 1px solid rgba(145, 175, 255, 0.28);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #070709;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      max-width: 100%;
+      transition: width 220ms ease, height 220ms ease;
+    }
+    .host-titlebar {
+      height: 32px;
+      background: #121520;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); }
+    #preview-frame {
+      width: 100%;
+      flex: 1 1 auto;
+      border: 0;
+      background: #070709;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-left">
+        <img src="./assets/logo.svg" alt="Antigravity" />
+        <span>反重力启动动画设置</span>
+      </div>
+      <span class="pill">Antigravity 插件</span>
+    </div>
+
+    <div class="group">
+      <div class="g-title">欢迎文字内容</div>
+      <input id="inp-text" type="text" maxlength="48" value="Welcome Antigravity" placeholder="输入欢迎文字..." />
+      <div class="chips" id="text-presets">
+        <button class="chip active" data-text="Welcome Antigravity">Welcome Antigravity</button>
+        <button class="chip" data-text="Antigravity">Antigravity</button>
+        <button class="chip" data-text="Welcome Graphene">Welcome Graphene</button>
+        <button class="chip" data-text="你好 反重力">你好 反重力</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="g-title">字体样式</div>
+      <div class="font-grid" id="font-grid">
+        <button class="font-card active" data-font="cursive-vector"><b>Apple 霓虹连笔</b><span>矢量流光手写（默认）</span></button>
+        <button class="font-card" data-font="calligraphy"><b>艺术书法体</b><span>斜体手写 / 楷体笔意</span></button>
+        <button class="font-card" data-font="modern"><b>极简无衬线</b><span>现代纤细黑体</span></button>
+        <button class="font-card" data-font="serif"><b>优雅衬线体</b><span>经典斜体衬线</span></button>
+        <button class="font-card" data-font="mono"><b>极客等宽体</b><span>代码终端风格</span></button>
+        <button class="font-card" data-font="custom"><b>自定义字体</b><span>指定本机字体名</span></button>
+      </div>
+      <input id="inp-custom-font" type="text" maxlength="64" placeholder="填写系统字体名（如 KaiTi、PingFang SC）" style="display:none" />
+    </div>
+
+    <div class="group">
+      <div class="g-title">字号大小与倍速</div>
+      <label for="rng-size"><span>字号大小</span><span id="lbl-size">96 px</span></label>
+      <input id="rng-size" type="range" min="40" max="160" step="2" value="96" />
+      <div class="chips" id="size-presets">
+        <button class="chip" data-size="64">小 64px</button>
+        <button class="chip active" data-size="96">标准 96px</button>
+        <button class="chip" data-size="128">大 128px</button>
+        <button class="chip" data-size="152">特大 152px</button>
+      </div>
+      <label for="rng-speed"><span>动画倍速</span><span id="lbl-speed">1.00×</span></label>
+      <input id="rng-speed" type="range" min="0.5" max="2.0" step="0.05" value="1" />
+      <div class="hint">自动按宿主启动窗口安全区等比缩放，禁止强制全屏，杜绝裁切与变形。</div>
+    </div>
+
+    <div class="group">
+      <div class="g-title">保存与操作</div>
+      <div class="chips">
+        <button class="btn primary" id="btn-save">保存设置</button>
+        <button class="btn" id="btn-reset">恢复默认</button>
+        <button class="btn" id="btn-replay">从头播放</button>
+      </div>
+      <div class="status" id="status-msg"></div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <div class="toolbar">
+      <div class="chips" id="vp-presets">
+        <button class="chip active" data-w="860" data-h="540">标准窗口 860×540</button>
+        <button class="chip" data-w="560" data-h="380">紧凑窗口 560×380</button>
+        <button class="chip" data-w="380" data-h="580">竖屏分栏 380×580</button>
+        <button class="chip" data-w="960" data-h="320">超宽扁窗 960×320</button>
+      </div>
+      <div class="chips">
+        <button class="btn" id="btn-scrub-text">定格：文字</button>
+        <button class="btn" id="btn-scrub-logo">定格：反重力 Logo</button>
+        <button class="btn" id="btn-scrub-ripple">定格：同心涟漪</button>
+      </div>
+    </div>
+
+    <div class="host-shell" id="host-shell" style="width:860px;height:572px;">
+      <div class="host-titlebar">
+        <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <span id="host-title-label">Antigravity — 860 × 540</span>
+        <span>Adaptive Splash</span>
+      </div>
+      <iframe id="preview-frame" title="Antigravity Splash Live Preview"></iframe>
+    </div>
+  </main>
+
+  <script src="./splash-config.js" onerror="void 0"></script>
+  <script>
+    (function () {
+      var DEFAULTS = {
+        text: 'Welcome Antigravity',
+        font: 'cursive-vector',
+        customFont: '',
+        fontSize: 96,
+        speed: 1,
+        allowSkip: true
+      }
+
+      var fileCfg = (typeof window.SPLASH_CONFIG === 'object' && window.SPLASH_CONFIG) ? window.SPLASH_CONFIG : {}
+      var state = Object.assign({}, DEFAULTS, fileCfg)
+
+      var inpText = document.getElementById('inp-text')
+      var inpCustomFont = document.getElementById('inp-custom-font')
+      var rngSize = document.getElementById('rng-size')
+      var lblSize = document.getElementById('lbl-size')
+      var rngSpeed = document.getElementById('rng-speed')
+      var lblSpeed = document.getElementById('lbl-speed')
+      var statusEl = document.getElementById('status-msg')
+      var shell = document.getElementById('host-shell')
+      var titleLbl = document.getElementById('host-title-label')
+      var frame = document.getElementById('preview-frame')
+      var pendingScrub = null
+
+      function syncUI() {
+        inpText.value = state.text
+        inpCustomFont.value = state.customFont || ''
+        inpCustomFont.style.display = state.font === 'custom' ? 'block' : 'none'
+        rngSize.value = String(state.fontSize)
+        lblSize.textContent = state.fontSize + ' px'
+        rngSpeed.value = String(state.speed)
+        lblSpeed.textContent = Number(state.speed).toFixed(2) + '×'
+
+        document.querySelectorAll('#text-presets .chip').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.text === state.text)
+        })
+        document.querySelectorAll('#font-grid .font-card').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.font === state.font)
+        })
+        document.querySelectorAll('#size-presets .chip').forEach(function (b) {
+          b.classList.toggle('active', Number(b.dataset.size) === Number(state.fontSize))
+        })
+      }
+
+      function reloadPreview(scrubSec) {
+        pendingScrub = typeof scrubSec === 'number' ? scrubSec : null
+        var q = new URLSearchParams({
+          mode: 'splash',
+          loop: '1',
+          text: state.text || DEFAULTS.text,
+          font: state.font || DEFAULTS.font,
+          customFont: state.customFont || '',
+          fontSize: String(state.fontSize || 96),
+          speed: String(state.speed || 1)
+        })
+        frame.src = './index.html?' + q.toString()
+      }
+
+      frame.addEventListener('load', function () {
+        if (pendingScrub !== null) {
+          setTimeout(function () {
+            try { frame.contentWindow.__splash.renderAt(pendingScrub) } catch (e) {}
+          }, 60)
+        }
+      })
+
+      function scrubTo(sec) {
+        pendingScrub = sec
+        try {
+          if (frame.contentWindow && frame.contentWindow.__splash) {
+            frame.contentWindow.__splash.renderAt(sec)
+            return
+          }
+        } catch (e) {}
+        reloadPreview(sec)
+      }
+
+      function downloadConfigFile() {
+        var content = [
+          '// Shared Antigravity startup splash configuration',
+          'window.SPLASH_CONFIG = ' + JSON.stringify(state, null, 2) + ';',
+          ''
+        ].join('\n')
+        var blob = new Blob([content], { type: 'application/javascript;charset=utf-8' })
+        var a = document.createElement('a')
+        a.href = URL.createObjectURL(blob)
+        a.download = 'splash-config.js'
+        a.click()
+        setTimeout(function () { URL.revokeObjectURL(a.href) }, 1500)
+        statusEl.textContent = '已导出 splash-config.js，覆盖到插件目录即可立即生效。'
+      }
+
+      function saveConfig() {
+        statusEl.textContent = '正在保存…'
+        fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ patch: state })
+        }).then(function (r) {
+          if (!r.ok) throw new Error('offline')
+          return r.json()
+        }).then(function (j) {
+          if (!j || !j.ok) throw new Error('failed')
+          state = Object.assign({}, DEFAULTS, j.config)
+          syncUI()
+          statusEl.textContent = '已保存到 splash-config.js，下次启动 Antigravity 立即生效！'
+        }).catch(function () {
+          downloadConfigFile()
+        })
+      }
+
+      // Try loading live config from local settings-server.mjs if running
+      fetch('/api/config', { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null })
+        .then(function (j) {
+          if (j && j.ok && j.config) {
+            state = Object.assign({}, DEFAULTS, j.config)
+            syncUI()
+            reloadPreview(null)
+          }
+        }).catch(function () {})
+
+      var debounceTimer = null
+      function schedulePreview() {
+        clearTimeout(debounceTimer)
+        debounceTimer = setTimeout(function () { reloadPreview(pendingScrub) }, 180)
+      }
+
+      inpText.addEventListener('input', function () { state.text = inpText.value; syncUI(); schedulePreview() })
+      inpCustomFont.addEventListener('input', function () { state.customFont = inpCustomFont.value; schedulePreview() })
+      rngSize.addEventListener('input', function () { state.fontSize = Number(rngSize.value); syncUI(); schedulePreview() })
+      rngSpeed.addEventListener('input', function () { state.speed = Number(rngSpeed.value); syncUI(); schedulePreview() })
+
+      document.querySelectorAll('#text-presets .chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.text = btn.dataset.text
+          syncUI()
+          reloadPreview(pendingScrub)
+        })
+      })
+
+      document.querySelectorAll('#font-grid .font-card').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.font = btn.dataset.font
+          syncUI()
+          reloadPreview(pendingScrub)
+        })
+      })
+
+      document.querySelectorAll('#size-presets .chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.fontSize = Number(btn.dataset.size)
+          syncUI()
+          reloadPreview(pendingScrub)
+        })
+      })
+
+      document.querySelectorAll('#vp-presets .chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#vp-presets .chip').forEach(function (b) { b.classList.remove('active') })
+          btn.classList.add('active')
+          var w = Number(btn.dataset.w), h = Number(btn.dataset.h)
+          shell.style.width = w + 'px'
+          shell.style.height = (h + 32) + 'px'
+          titleLbl.textContent = 'Antigravity — ' + w + ' × ' + h
+          if (pendingScrub !== null) {
+            setTimeout(function () { scrubTo(pendingScrub) }, 260)
+          }
+        })
+      })
+
+      document.getElementById('btn-save').addEventListener('click', saveConfig)
+      document.getElementById('btn-reset').addEventListener('click', function () {
+        state = Object.assign({}, DEFAULTS)
+        syncUI()
+        reloadPreview(null)
+        statusEl.textContent = '已恢复默认配置（点击「保存设置」写入文件）。'
+      })
+      document.getElementById('btn-replay').addEventListener('click', function () { reloadPreview(null) })
+      document.getElementById('btn-scrub-text').addEventListener('click', function () { scrubTo(5.2) })
+      document.getElementById('btn-scrub-logo').addEventListener('click', function () { scrubTo(7.55) })
+      document.getElementById('btn-scrub-ripple').addEventListener('click', function () { scrubTo(8.55) })
+
+      syncUI()
+      reloadPreview(null)
+    })()
+  </script>
+</body>
+</html>
