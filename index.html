@@ -286,33 +286,9 @@
   <!-- Clean post-splash landing screen (matches video's reveal into workspace) -->
   <div id="app-reveal" aria-hidden="true">
     <div class="reveal-card">
-      <svg class="reveal-spark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <defs>
-          <radialGradient id="gTop" cx="50%" cy="6%" r="65%">
-            <stop offset="0%" stop-color="#EA7B8B"/>
-            <stop offset="100%" stop-color="#EA7B8B" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="gLeft" cx="6%" cy="50%" r="65%">
-            <stop offset="0%" stop-color="#F4C562"/>
-            <stop offset="100%" stop-color="#F4C562" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="gRight" cx="94%" cy="50%" r="65%">
-            <stop offset="0%" stop-color="#4B8DF8"/>
-            <stop offset="100%" stop-color="#4B8DF8" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="gBottom" cx="50%" cy="94%" r="65%">
-            <stop offset="0%" stop-color="#42B89B"/>
-            <stop offset="100%" stop-color="#42B89B" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <path d="M32 2 C32 23 41 32 62 32 C41 32 32 41 32 62 C32 41 23 32 2 32 C23 32 32 23 32 2 Z" fill="#8D9BE8"/>
-        <path d="M32 2 C32 23 41 32 62 32 C41 32 32 41 32 62 C32 41 23 32 2 32 C23 32 32 23 32 2 Z" fill="url(#gTop)"/>
-        <path d="M32 2 C32 23 41 32 62 32 C41 32 32 41 32 62 C32 41 23 32 2 32 C23 32 32 23 32 2 Z" fill="url(#gLeft)"/>
-        <path d="M32 2 C32 23 41 32 62 32 C41 32 32 41 32 62 C32 41 23 32 2 32 C23 32 32 23 32 2 Z" fill="url(#gRight)"/>
-        <path d="M32 2 C32 23 41 32 62 32 C41 32 32 41 32 62 C32 41 23 32 2 32 C23 32 32 23 32 2 Z" fill="url(#gBottom)"/>
-      </svg>
+      <canvas class="reveal-spark" id="reveal-ag-badge" width="96" height="96" aria-hidden="true" style="width:46px;height:46px;margin:0 auto 20px;display:block;"></canvas>
       <h1 class="reveal-title" id="reveal-greeting">Hey there, what should we build today?</h1>
-      <p class="reveal-sub">Apple-style cursive glow &times; Gemini 4-point star ripple splash</p>
+      <p class="reveal-sub">Apple-style cursive glow &times; Antigravity logo ripple splash</p>
       <div class="reveal-actions">
         <button class="btn btn-primary" id="btn-replay-main">Replay Animation</button>
         <button class="btn" id="btn-customize">Customize Text</button>
@@ -412,15 +388,15 @@
         [1.00, [174, 214, 255]], // ice blue tip
       ];
 
-      // Concentric star ripple colors: outermost -> innermost (exact video match)
+      // Concentric Antigravity ripple colors: outermost -> innermost (official Google Antigravity spectrum)
       const RIPPLE_COLORS = [
-        '#B8C8FF', // 0: ice periwinkle blue (outermost)
-        '#D4AEF8', // 1: soft lavender
-        '#E9A5DC', // 2: pastel orchid pink
-        '#F4B192', // 3: warm peach coral
-        '#F6DF9A', // 4: pale butter yellow
-        '#90E1C9', // 5: soft mint teal
-        '#7ECAF8', // 6: bright aqua sky (innermost)
+        '#F6C958', // 0: luminous warm gold (outermost)
+        '#F06B54', // 1: vibrant coral red
+        '#57CE82', // 2: vivid emerald green
+        '#47B5F8', // 3: sky aqua
+        '#2F86FA', // 4: signature Antigravity royal blue
+        '#6E9CFF', // 5: soft cobalt glow
+        '#B6DAFF', // 6: crystalline ice blue (innermost)
       ];
 
       // =========================================================================
@@ -1184,50 +1160,86 @@
       }
 
       // =========================================================================
-      // 5. FOUR-POINTED GEMINI STAR GEOMETRY (open graceful concave tips matching video)
+      // 5. EXACT TRACED ANTIGRAVITY LOGO GEOMETRY (normalized to [-1, 1])
+      //    Traced directly from the official Antigravity arch silhouette.
+      //    Starts at top crown apex and runs CCW for seamless ribbon entry.
       // =========================================================================
-      const STAR_PINCH = 0.085; // quadratic control offset -> crisp ~20° tips + clean ring spacing
+      const AG_OUTER_RAW = [
+        [-0.004,-0.924],[-0.133,-0.901],[-0.262,-0.802],[-0.354,-0.673],[-0.414,-0.536],
+        [-0.452,-0.407],[-0.498,-0.270],[-0.536,-0.141],[-0.574,-0.004],[-0.612, 0.125],
+        [-0.658, 0.262],[-0.711, 0.392],[-0.772, 0.529],[-0.840, 0.650],[-0.939, 0.764],
+        [-0.992, 0.894],[-0.871, 0.916],[-0.734, 0.833],[-0.620, 0.719],[-0.521, 0.582],
+        [-0.437, 0.452],[-0.354, 0.316],[-0.278, 0.202],[-0.148, 0.103],[-0.019, 0.072],
+        [ 0.110, 0.080],[ 0.247, 0.163],[ 0.354, 0.285],[ 0.430, 0.422],[ 0.506, 0.551],
+        [ 0.605, 0.688],[ 0.726, 0.810],[ 0.863, 0.909],[ 0.992, 0.894],[ 0.947, 0.757],
+        [ 0.840, 0.627],[ 0.764, 0.498],[ 0.703, 0.361],[ 0.658, 0.232],[ 0.612, 0.095],
+        [ 0.574,-0.034],[ 0.536,-0.171],[ 0.498,-0.300],[ 0.460,-0.437],[ 0.407,-0.567],
+        [ 0.338,-0.703],[ 0.247,-0.833],[ 0.125,-0.909]
+      ];
 
-      function sampleStarPerimeter(cx, cy, rx, ry, samplesPerSide = 44) {
-        // Concave 4-pointed star starting at Top vertex, going CCW (quadratic curves)
-        const ox = rx * STAR_PINCH;
-        const oy = ry * STAR_PINCH;
-        const sides = [
-          // Top -> Left
-          [[cx, cy - ry], [cx - ox, cy - oy], [cx - rx, cy]],
-          // Left -> Bottom
-          [[cx - rx, cy], [cx - ox, cy + oy], [cx, cy + ry]],
-          // Bottom -> Right
-          [[cx, cy + ry], [cx + ox, cy + oy], [cx + rx, cy]],
-          // Right -> Top
-          [[cx + rx, cy], [cx + ox, cy - oy], [cx, cy - ry]],
-        ];
-
-        const pts = [];
-        for (let s = 0; s < sides.length; s++) {
-          const [p0, p1, p2] = sides[s];
-          const steps = s === sides.length - 1 ? samplesPerSide + 1 : samplesPerSide;
-          for (let i = 0; i < steps; i++) {
-            const t = i / samplesPerSide;
-            const mt = 1 - t;
-            const x = mt * mt * p0[0] + 2 * mt * t * p1[0] + t * t * p2[0];
-            const y = mt * mt * p0[1] + 2 * mt * t * p1[1] + t * t * p2[1];
-            pts.push({ x, y, t: (s * samplesPerSide + i) / (sides.length * samplesPerSide) });
+      function sampleClosedSplineNormalized(pts, samplesPerSeg = 6) {
+        const n = pts.length;
+        const out = [];
+        for (let i = 0; i < n; i++) {
+          const p0 = [pts[(i - 1 + n) % n][0], pts[(i - 1 + n) % n][1], 1];
+          const p1 = [pts[i][0], pts[i][1], 1];
+          const p2 = [pts[(i + 1) % n][0], pts[(i + 1) % n][1], 1];
+          const p3 = [pts[(i + 2) % n][0], pts[(i + 2) % n][1], 1];
+          for (let s = 0; s < samplesPerSeg; s++) {
+            const pt = evalCatmullRom(p0, p1, p2, p3, s / samplesPerSeg, 0.5);
+            out.push([pt[0], pt[1]]);
           }
         }
-        return pts;
+        return out;
       }
 
-      function traceStarPath(ctx, cx, cy, rx, ry) {
-        const ox = rx * STAR_PINCH;
-        const oy = ry * STAR_PINCH;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - ry);
-        ctx.quadraticCurveTo(cx + ox, cy - oy, cx + rx, cy);
-        ctx.quadraticCurveTo(cx + ox, cy + oy, cx, cy + ry);
-        ctx.quadraticCurveTo(cx - ox, cy + oy, cx - rx, cy);
-        ctx.quadraticCurveTo(cx - ox, cy - oy, cx, cy - ry);
-        ctx.closePath();
+      const AG_OUTER_UNIT = sampleClosedSplineNormalized(AG_OUTER_RAW, 5);
+
+      function mapClosedLoop(unitPts, cx, cy, r) {
+        const res = new Array(unitPts.length + 1);
+        for (let i = 0; i < unitPts.length; i++) {
+          res[i] = { x: cx + unitPts[i][0] * r, y: cy + unitPts[i][1] * r };
+        }
+        res[unitPts.length] = res[0];
+        return res;
+      }
+
+      function traceAntigravityPath(targetCtx, cx, cy, r) {
+        if (!AG_OUTER_UNIT.length) return;
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx + AG_OUTER_UNIT[0][0] * r, cy + AG_OUTER_UNIT[0][1] * r);
+        for (let i = 1; i < AG_OUTER_UNIT.length; i++) {
+          targetCtx.lineTo(cx + AG_OUTER_UNIT[i][0] * r, cy + AG_OUTER_UNIT[i][1] * r);
+        }
+        targetCtx.closePath();
+      }
+
+      function paintAntigravityMesh(targetCtx, cx, cy, r) {
+        // Rich Google blue base across legs & inner arch
+        const baseGrad = targetCtx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+        baseGrad.addColorStop(0.00, '#3D96F2');
+        baseGrad.addColorStop(0.55, '#2E86FA');
+        baseGrad.addColorStop(1.00, '#3885F8');
+        targetCtx.fillStyle = baseGrad;
+        targetCtx.fillRect(cx - r * 1.1, cy - r * 1.1, r * 2.2, r * 2.2);
+
+        const paintBlob = (ox, oy, radScale, rgb, midAlpha = 0.72) => {
+          const gx = cx + ox * r;
+          const gy = cy + oy * r;
+          const gr = radScale * r;
+          const g = targetCtx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+          g.addColorStop(0.00, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 1)`);
+          g.addColorStop(0.45, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${midAlpha})`);
+          g.addColorStop(1.00, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+          targetCtx.fillStyle = g;
+          targetCtx.fillRect(cx - r * 1.1, cy - r * 1.1, r * 2.2, r * 2.2);
+        };
+
+        // Upper-right coral red -> warm orange crown -> upper-left gold -> mid-left emerald green -> lower cobalt blue
+        paintBlob( 0.28, -0.56, 0.96, [240, 78, 66], 0.78);   // vibrant coral red right crown
+        paintBlob(-0.14, -0.78, 0.78, [246, 182, 42], 0.76);  // warm golden yellow top-left apex
+        paintBlob(-0.42, -0.26, 0.76, [72, 194, 112], 0.72);  // emerald green left flank
+        paintBlob( 0.00,  0.14, 0.92, [44, 134, 248], 0.68);  // deep luminous Antigravity blue core
       }
 
       // =========================================================================
@@ -1357,105 +1369,100 @@
           wordFallbackChars = [];
           wordBounds = { minX: typoLayout.minX, maxX: typoLayout.maxX, scale: typoLayout.fontSize / 120 };
           strokeBaseWidth = Math.max(3.6, Math.min(7.8, typoLayout.fontSize * 0.055));
-          starRadius = Math.min(W, H) * 0.17;
+          starRadius = Math.min(W, H) * 0.185;
         } else {
           typoLayout.ready = false;
-        }
+          const offsetX = cx - ((minX + maxX) * 0.5) * scale;
+          const offsetY = cy - ((minY + maxY) * 0.5) * scale;
 
-        const offsetX = cx - ((minX + maxX) * 0.5) * scale;
-        const offsetY = cy - ((minY + maxY) * 0.5) * scale;
+          wordBounds = {
+            minX: minX * scale + offsetX,
+            maxX: maxX * scale + offsetX,
+            scale
+          };
 
-        wordBounds = {
-          minX: minX * scale + offsetX,
-          maxX: maxX * scale + offsetX,
-          scale
-        };
+          strokeBaseWidth = Math.max(3.4, Math.min(8.0, scale * 6.8));
+          starRadius = Math.min(W, H) * 0.185;
 
-        strokeBaseWidth = Math.max(3.4, Math.min(8.0, scale * 6.8));
-        starRadius = Math.min(W, H) * 0.17;
+          // Build smooth uniform-arc-length polylines + sequential timeline with brief pen-lift hops
+          wordStrokes = [];
+          let timelineCursor = 0;
+          let prevEndPt = null;
 
-        // Build smooth uniform-arc-length polylines + sequential timeline with brief pen-lift hops
-        if (currentFont === 'cursive-vector') {
-        wordStrokes = [];
-        let timelineCursor = 0;
-        let prevEndPt = null;
+          for (let idx = 0; idx < rawStrokes.length; idx++) {
+            const s = rawStrokes[idx];
+            const scaledCtrl = s.pts.map(([x, y, w]) => [
+              x * scale + offsetX,
+              y * scale + offsetY,
+              w
+            ]);
+            const poly = buildSmoothPolyline(scaledCtrl, s.isCJK ? 10 : 14);
+            if (!poly || !poly.points || poly.points.length < 2) continue;
 
-        for (let idx = 0; idx < rawStrokes.length; idx++) {
-          const s = rawStrokes[idx];
-          const scaledCtrl = s.pts.map(([x, y, w]) => [
-            x * scale + offsetX,
-            y * scale + offsetY,
-            w
-          ]);
-          const poly = buildSmoothPolyline(scaledCtrl, s.isCJK ? 10 : 14);
-          if (!poly || !poly.points || poly.points.length < 2) continue;
+            // Brief air-hop gap between consecutive strokes so the glowing pen tip glides visibly
+            if (prevEndPt) {
+              const firstPt = poly.points[0];
+              const hopDist = Math.hypot(firstPt.x - prevEndPt.x, firstPt.y - prevEndPt.y);
+              const hopCost = Math.min(46 * scale, Math.max(14 * scale, hopDist * 0.24));
+              timelineCursor += hopCost;
+            }
 
-          // Brief air-hop gap between consecutive strokes so the glowing pen tip glides visibly
-          if (prevEndPt) {
-            const firstPt = poly.points[0];
-            const hopDist = Math.hypot(firstPt.x - prevEndPt.x, firstPt.y - prevEndPt.y);
-            const hopCost = Math.min(46 * scale, Math.max(14 * scale, hopDist * 0.24));
-            timelineCursor += hopCost;
+            const startD = timelineCursor;
+            const visualLen = s.isCJK ? Math.max(poly.totalLen, 26 * scale) : poly.totalLen;
+            timelineCursor += visualLen;
+
+            wordStrokes.push({
+              points: poly.points,
+              totalLen: poly.totalLen,
+              startD,
+              endD: timelineCursor,
+              isCJK: s.isCJK,
+              rawIdx: idx,
+              ctrlLen: s.pts.length
+            });
+            prevEndPt = poly.points[poly.points.length - 1];
           }
 
-          const startD = timelineCursor;
-          // Give short CJK strokes a small minimum duration weight so dots/flicks don't flash invisibly fast
-          const visualLen = s.isCJK ? Math.max(poly.totalLen, 26 * scale) : poly.totalLen;
-          timelineCursor += visualLen;
+          wordTotalTimeline = Math.max(1, timelineCursor);
 
-          wordStrokes.push({
-            points: poly.points,
-            totalLen: poly.totalLen,
-            startD,
-            endD: timelineCursor,
-            isCJK: s.isCJK,
-            rawIdx: idx,
-            ctrlLen: s.pts.length
+          wordAccents = rawAccents.map((a) => {
+            const matchStroke = wordStrokes.find((ws) => ws.rawIdx === a.strokeIdx);
+            const ratio = matchStroke ? clamp01(a.ctrlRatio / Math.max(1, matchStroke.ctrlLen)) : 0.5;
+            const triggerD = matchStroke ? lerp(matchStroke.startD, matchStroke.endD, ratio) : 0;
+            const sx = a.x * scale + offsetX;
+            const sy = a.y * scale + offsetY;
+            return {
+              type: a.type,
+              x: sx,
+              y: sy,
+              x2: a.x2 !== undefined ? a.x2 * scale + offsetX : undefined,
+              y2: a.y2 !== undefined ? a.y2 * scale + offsetY : undefined,
+              uTime: clamp01(triggerD / wordTotalTimeline),
+              uColor: clamp01((sx - wordBounds.minX) / Math.max(1, wordBounds.maxX - wordBounds.minX))
+            };
           });
-          prevEndPt = poly.points[poly.points.length - 1];
+
+          wordFallbackChars = rawFallback.map((fc) => ({
+            ch: fc.ch,
+            x: fc.x * scale + offsetX,
+            y: fc.y * scale + offsetY,
+            isWide: fc.isWide,
+            uColor: clamp01(((fc.x * scale + offsetX) - wordBounds.minX) / Math.max(1, wordBounds.maxX - wordBounds.minX))
+          }));
         }
 
-        wordTotalTimeline = Math.max(1, timelineCursor);
-
-        // Map Latin diacritic accents (i/j dots & t crossbars) onto the global timeline
-        wordAccents = rawAccents.map((a) => {
-          const matchStroke = wordStrokes.find((ws) => ws.rawIdx === a.strokeIdx);
-          const ratio = matchStroke ? clamp01(a.ctrlRatio / Math.max(1, matchStroke.ctrlLen)) : 0.5;
-          const triggerD = matchStroke ? lerp(matchStroke.startD, matchStroke.endD, ratio) : 0;
-          const sx = a.x * scale + offsetX;
-          const sy = a.y * scale + offsetY;
-          return {
-            type: a.type,
-            x: sx,
-            y: sy,
-            x2: a.x2 !== undefined ? a.x2 * scale + offsetX : undefined,
-            y2: a.y2 !== undefined ? a.y2 * scale + offsetY : undefined,
-            uTime: clamp01(triggerD / wordTotalTimeline),
-            uColor: clamp01((sx - wordBounds.minX) / Math.max(1, wordBounds.maxX - wordBounds.minX))
-          };
-        });
-
-        wordFallbackChars = rawFallback.map((fc) => ({
-          ch: fc.ch,
-          x: fc.x * scale + offsetX,
-          y: fc.y * scale + offsetY,
-          isWide: fc.isWide,
-          uColor: clamp01(((fc.x * scale + offsetX) - wordBounds.minX) / Math.max(1, wordBounds.maxX - wordBounds.minX))
-        }));
-        }
-
-        // Build sweeping counter-clockwise ribbon from last stroke end -> over top -> star top tip
+        // Build sweeping counter-clockwise ribbon from last stroke end -> over top -> Antigravity crown apex
         const lastStroke = wordStrokes[wordStrokes.length - 1];
         const endPt = currentFont !== 'cursive-vector'
           ? { x: typoLayout.maxX + 6, y: cy + typoLayout.fontSize * 0.14 }
           : (lastStroke
             ? lastStroke.points[lastStroke.points.length - 1]
             : { x: wordBounds.maxX, y: cy });
-        const starTopX = cx;
-        const starTopY = cy - starRadius;
+        const logoTopX = cx + AG_OUTER_RAW[0][0] * starRadius;
+        const logoTopY = cy + AG_OUTER_RAW[0][1] * starRadius;
 
         const rightEdge = Math.min(W * 0.90, Math.max(endPt.x + 88, wordBounds.maxX + 68));
-        const topApexY = Math.max(H * 0.13, cy - starRadius * 1.85);
+        const topApexY = Math.max(H * 0.11, cy - starRadius * 1.72);
 
         const ribbonCtrl = [
           [endPt.x, endPt.y, 0.84],
@@ -1463,8 +1470,8 @@
           [rightEdge, endPt.y - 56, 0.96],
           [rightEdge - 18, topApexY + 30, 0.95],
           [cx + Math.max(120, W * 0.14), topApexY, 0.92],
-          [cx - Math.max(60, W * 0.05), topApexY + 28, 0.90],
-          [starTopX, starTopY, 0.92]
+          [cx + Math.max(24, W * 0.03), topApexY + 18, 0.90],
+          [logoTopX, logoTopY, 0.92]
         ];
         ribbonPath = buildSmoothPolyline(ribbonCtrl, 18);
       }
@@ -1660,63 +1667,62 @@
         ctx.restore();
       }
 
-      // 4-corner solid Gemini star fill (exact color quadrants from video)
-      function drawSolidGeminiStar(cx, cy, rx, ry, fillAlpha, auraAlpha) {
+      // Solid Antigravity logo fill (exact multi-radial Google Antigravity color mesh)
+      function drawSolidAntigravityLogo(cx, cy, r, fillAlpha, auraAlpha) {
         if (fillAlpha <= 0.005) return;
 
-        // Soft centered ambient radial aura behind star (properly scaled by DPR!)
+        // Soft centered Antigravity ambient radial aura behind logo
         if (auraAlpha > 0.01) {
           ctx.save();
           ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
           ctx.globalCompositeOperation = 'lighter';
-          const aura = ctx.createRadialGradient(cx, cy, rx * 0.08, cx, cy, rx * 1.65);
-          aura.addColorStop(0.0, `rgba(185, 170, 248, ${(0.34 * auraAlpha).toFixed(3)})`);
-          aura.addColorStop(0.45, `rgba(125, 165, 255, ${(0.14 * auraAlpha).toFixed(3)})`);
-          aura.addColorStop(1.0, 'rgba(80, 120, 255, 0)');
+          const aura = ctx.createRadialGradient(cx, cy, r * 0.10, cx, cy, r * 1.72);
+          aura.addColorStop(0.0, `rgba(62, 146, 255, ${(0.34 * auraAlpha).toFixed(3)})`);
+          aura.addColorStop(0.45, `rgba(244, 132, 82, ${(0.12 * auraAlpha).toFixed(3)})`);
+          aura.addColorStop(1.0, 'rgba(46, 134, 250, 0)');
           ctx.fillStyle = aura;
           ctx.beginPath();
-          ctx.arc(cx, cy, rx * 1.65, 0, Math.PI * 2);
+          ctx.arc(cx, cy, r * 1.72, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
 
-        // Render clipped 4-corner radial blend onto crispCanvas then bloom-composite
+        // Render clipped multi-radial Antigravity color mesh onto crispCanvas then bloom-composite
         crispCtx.save();
         crispCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
         crispCtx.clearRect(0, 0, W, H);
 
-        traceStarPath(crispCtx, cx, cy, rx, ry);
+        crispCtx.save();
+        traceAntigravityPath(crispCtx, cx, cy, r);
         crispCtx.clip();
+        paintAntigravityMesh(crispCtx, cx, cy, r);
+        crispCtx.restore();
 
-        // Warm pastel base so center blends smoothly without muddy grey
-        crispCtx.fillStyle = '#B8AEE4';
-        crispCtx.fillRect(cx - rx - 4, cy - ry - 4, rx * 2 + 8, ry * 2 + 8);
-
-        const paintCorner = (gx, gy, r, rgb) => {
-          const g = crispCtx.createRadialGradient(gx, gy, 0, gx, gy, r);
-          g.addColorStop(0.0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 1)`);
-          g.addColorStop(0.55, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.80)`);
-          g.addColorStop(1.0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
-          crispCtx.fillStyle = g;
-          crispCtx.fillRect(cx - rx - 4, cy - ry - 4, rx * 2 + 8, ry * 2 + 8);
-        };
-
-        // Top: Coral Pink | Left: Warm Gold | Right: Gemini Blue | Bottom: Mint Teal
-        paintCorner(cx, cy - ry * 0.84, ry * 1.5, [242, 122, 141]);
-        paintCorner(cx - rx * 0.84, cy, rx * 1.5, [248, 201, 94]);
-        paintCorner(cx + rx * 0.84, cy, rx * 1.5, [77, 144, 254]);
-        paintCorner(cx, cy + ry * 0.84, ry * 1.5, [66, 196, 160]);
-
-        // Gentle central luminescence
-        const centerGlow = crispCtx.createRadialGradient(cx, cy, 0, cx, cy, rx * 0.55);
-        centerGlow.addColorStop(0, 'rgba(255, 248, 252, 0.30)');
-        centerGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        crispCtx.fillStyle = centerGlow;
-        crispCtx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
+        // Subtle luminous rim outline around the arch for glass-like clarity on dark canvas
+        traceAntigravityPath(crispCtx, cx, cy, r);
+        crispCtx.strokeStyle = 'rgba(220, 236, 255, 0.34)';
+        crispCtx.lineWidth = Math.max(1.2, r * 0.013);
+        crispCtx.lineJoin = 'round';
+        crispCtx.stroke();
 
         crispCtx.restore();
 
-        compositeWithBloom(fillAlpha, 1.05);
+        compositeWithBloom(fillAlpha, 0.98);
+      }
+
+      // Draw Antigravity badge onto the reveal screen canvas
+      function renderRevealAntigravityBadge() {
+        const badge = document.getElementById('reveal-ag-badge');
+        if (!badge) return;
+        const bctx = badge.getContext('2d');
+        const bw = badge.width, bh = badge.height;
+        bctx.clearRect(0, 0, bw, bh);
+        const bcx = bw * 0.5, bcy = bh * 0.52, br = bw * 0.42;
+        bctx.save();
+        traceAntigravityPath(bctx, bcx, bcy, br);
+        bctx.clip();
+        paintAntigravityMesh(bctx, bcx, bcy, br);
+        bctx.restore();
       }
 
       // =========================================================================
@@ -1905,19 +1911,19 @@
         }
 
         // -----------------------------------------------------------------------
-        // PHASE 3: 4-Pointed Gemini Star Outline Formation (6.15 -> 7.45)
+        // PHASE 3: Antigravity Arch Outline Formation (6.45 -> 7.25)
         // -----------------------------------------------------------------------
         if (sec >= TIMING.ribbonEnd && sec < TIMING.starFillEnd + 0.15) {
           const outlineProg = clamp01((sec - TIMING.ribbonEnd) / (TIMING.starDrawEnd - TIMING.ribbonEnd));
           const easedOutline = easeInOutCubic(outlineProg);
-          const starPts = sampleStarPerimeter(cx, cy, rx, ry, 44);
-          const drawEnd = Math.floor(easedOutline * (starPts.length - 1));
+          const agPts = mapClosedLoop(AG_OUTER_UNIT, cx, cy, starRadius);
+          const drawEnd = Math.floor(easedOutline * (agPts.length - 1));
 
-          // Outline softens as solid gradient fill takes over
+          // Outline fades cleanly as solid Antigravity gradient fill blooms in (zero double-edge seam)
           let outlineAlpha = 1.0;
           if (sec > TIMING.starDrawEnd) {
-            const fadeOut = clamp01((sec - TIMING.starDrawEnd) / 0.65);
-            outlineAlpha = 1.0 - fadeOut * 0.85;
+            const fadeOut = clamp01((sec - TIMING.starDrawEnd) / 0.26);
+            outlineAlpha = 1.0 - easeOutCubic(fadeOut);
           }
 
           if (drawEnd > 1 && outlineAlpha > 0.01) {
@@ -1927,35 +1933,33 @@
             crispCtx.lineCap = 'round';
             crispCtx.lineJoin = 'round';
 
-            for (let i = 0; i < drawEnd; i++) {
-              const a = starPts[i];
-              const b = starPts[i + 1];
-              // Periwinkle -> lavender -> rose -> aqua gradient around perimeter
-              const rgb = samplePalette((i / starPts.length * 0.72 + 0.24) % 1);
-              crispCtx.strokeStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
-              crispCtx.lineWidth = strokeBaseWidth * 0.88;
-              crispCtx.beginPath();
-              crispCtx.moveTo(a.x, a.y);
-              crispCtx.lineTo(b.x, b.y);
-              crispCtx.stroke();
-            }
+            const agGrad = crispCtx.createLinearGradient(cx - starRadius, cy - starRadius, cx + starRadius, cy + starRadius);
+            agGrad.addColorStop(0.00, '#F6C244');
+            agGrad.addColorStop(0.28, '#4FC67A');
+            agGrad.addColorStop(0.55, '#2E86FA');
+            agGrad.addColorStop(0.82, '#EA584C');
+            agGrad.addColorStop(1.00, '#5FA8FF');
 
-            // Continuous white inner highlight filament (smooth, zero dotted joints)
-            crispCtx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
-            crispCtx.lineWidth = strokeBaseWidth * 0.28;
+            crispCtx.strokeStyle = agGrad;
+            crispCtx.lineWidth = strokeBaseWidth * 0.86;
             crispCtx.beginPath();
-            crispCtx.moveTo(starPts[0].x, starPts[0].y);
+            crispCtx.moveTo(agPts[0].x, agPts[0].y);
             for (let i = 1; i <= drawEnd; i++) {
-              crispCtx.lineTo(starPts[i].x, starPts[i].y);
+              crispCtx.lineTo(agPts[i].x, agPts[i].y);
             }
+            crispCtx.stroke();
+
+            // Continuous white inner highlight filament
+            crispCtx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+            crispCtx.lineWidth = strokeBaseWidth * 0.26;
             crispCtx.stroke();
             crispCtx.restore();
 
             compositeWithBloom(outlineAlpha, 1.15);
 
-            // Traveling spark tip while tracing the star outline
+            // Traveling spark tip while tracing the Antigravity logo outline
             if (outlineProg < 0.995) {
-              const tip = starPts[drawEnd];
+              const tip = agPts[drawEnd];
               ctx.save();
               ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
               drawSparkTip(ctx, tip.x, tip.y, 1.05, 24);
@@ -1965,53 +1969,48 @@
         }
 
         // -----------------------------------------------------------------------
-        // PHASE 4: Solid 4-Color Gemini Star Fill (6.82 -> 8.15)
+        // PHASE 4: Solid Antigravity Logo Fill (7.11 -> 8.41)
         // -----------------------------------------------------------------------
         if (sec >= TIMING.starDrawEnd - 0.14 && sec < TIMING.starFillEnd + 0.36) {
           const inT = clamp01((sec - (TIMING.starDrawEnd - 0.14)) / 0.42);
           const outT = clamp01((sec - TIMING.starFillEnd) / 0.34);
 
           const fillAlpha = easeOutCubic(inT) * (1.0 - easeInCubic(outT));
-          const scalePulse = lerp(0.94, 1.04, easeOutCubic(inT)) * lerp(1.0, 0.70, easeInCubic(outT));
+          const scalePulse = lerp(0.94, 1.04, easeOutCubic(inT)) * lerp(1.0, 0.72, easeInCubic(outT));
 
-          drawSolidGeminiStar(cx, cy, rx * scalePulse, ry * scalePulse, fillAlpha, fillAlpha);
+          drawSolidAntigravityLogo(cx, cy, starRadius * scalePulse, fillAlpha, fillAlpha);
         }
 
         // -----------------------------------------------------------------------
-        // PHASE 5: Concentric Star Ripples / Zoom Portal (7.70 -> 9.30)
+        // PHASE 5: Concentric Antigravity Logo Ripples / Zoom Portal (8.00 -> 9.60)
         // -----------------------------------------------------------------------
         if (sec >= TIMING.starFillEnd - 0.05 && sec <= TIMING.rippleEnd) {
           const rTime = sec - (TIMING.starFillEnd - 0.05);
           const totalRippleDur = TIMING.rippleEnd - (TIMING.starFillEnd - 0.05);
-          const maxScale = (Math.hypot(W, H) * 0.78) / Math.max(1, starRadius);
+          const maxScale = (Math.hypot(W, H) * 0.85) / Math.max(1, starRadius);
 
           crispCtx.save();
           crispCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
           crispCtx.clearRect(0, 0, W, H);
 
           const numRings = RIPPLE_COLORS.length;
-          // Draw innermost to outermost or outermost to innermost (strokes don't occlude)
           for (let i = 0; i < numRings; i++) {
-            // Stagger each concentric ring slightly behind the outer one
-            const delay = i * 0.082;
-            const ringDur = totalRippleDur - (numRings - 1) * 0.065;
+            const delay = i * 0.105;
+            const ringDur = totalRippleDur - (numRings - 1) * 0.082;
             const localT = (rTime - delay) / Math.max(0.2, ringDur);
 
             if (localT <= 0 || localT >= 1.04) continue;
 
-            // Exponential zoom acceleration creates the exact concentric tunnel spacing in step_49_shot_6.png
             const u = clamp01(localT);
-            const scale = 0.24 * Math.pow(maxScale / 0.24, Math.pow(u, 1.72));
+            const scale = 0.42 * Math.pow(maxScale / 0.42, Math.pow(u, 1.78));
 
-            // Fade smoothly in at birth and gently out as it clears viewport corners
             const fadeIn = clamp01(u / 0.14);
-            const fadeOut = 1.0 - clamp01((u - 0.86) / 0.16);
-            const ringAlpha = fadeIn * fadeOut;
+            const fadeOut = 1.0 - clamp01((u - 0.82) / 0.18);
+            const ringAlpha = fadeIn * fadeOut * (0.95 - i * 0.04);
 
             if (ringAlpha <= 0.01) continue;
 
-            // Progressive stroke thickening as ring nears the viewer
-            const lw = Math.max(2.2, (2.6 + scale * 1.65) * (strokeBaseWidth / 6.2));
+            const lw = Math.max(2.2, (2.4 + scale * 1.55) * (strokeBaseWidth / 6.2));
 
             crispCtx.save();
             crispCtx.globalAlpha = ringAlpha;
@@ -2019,18 +2018,17 @@
             crispCtx.lineWidth = lw;
             crispCtx.lineJoin = 'round';
             crispCtx.lineCap = 'round';
-            traceStarPath(crispCtx, cx, cy, rx * scale, ry * scale);
+            traceAntigravityPath(crispCtx, cx, cy, starRadius * scale);
             crispCtx.stroke();
 
-            // Soft white inner filament for neon luminosity
-            crispCtx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
-            crispCtx.lineWidth = lw * 0.32;
+            crispCtx.strokeStyle = 'rgba(255, 255, 255, 0.40)';
+            crispCtx.lineWidth = lw * 0.30;
             crispCtx.stroke();
             crispCtx.restore();
           }
 
           crispCtx.restore();
-          compositeWithBloom(1.0, 1.18);
+          compositeWithBloom(1.0, 1.15);
         }
       }
 
@@ -2282,6 +2280,7 @@
       }
 
       window.addEventListener('resize', resize);
+      renderRevealAntigravityBadge();
       resize();
       requestAnimationFrame(tick);
     })();
